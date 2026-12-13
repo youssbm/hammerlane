@@ -1,3 +1,5 @@
+![Hammerlane: pixel-art trucks on a night highway pass under a scanner that tags each one low, medium or high crash risk](docs/assets/banner.gif)
+
 # Hammerlane
 
 [![CI](https://github.com/youssbm/hammerlane/actions/workflows/ci.yml/badge.svg)](https://github.com/youssbm/hammerlane/actions/workflows/ci.yml)
