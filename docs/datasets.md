@@ -11,7 +11,8 @@ USDOT number.
 
 The rows and columns the project uses are included in
 [`data/benchmark/`](../data/benchmark/README.md), with made-up carrier ids and no contact details.
-`python -m hammerlane download` fetches the originals into `data/raw/`, which is never committed.
+The original files are in [`data/raw/`](../data/README.md). `python -m hammerlane download` checks
+them and fetches any that are missing.
 
 ## Census snapshot
 
@@ -114,6 +115,6 @@ its columns and row counts before trusting a result.
 ## Terms of use
 
 The federal data portal states no licence for these datasets, and the snapshot files come from a
-third-party web archive. This repository includes a reduced copy in `data/benchmark/` so results can
-be reproduced. Check the terms yourself before reusing it. The Apache-2.0 licence covers the code,
+third-party web archive. This repository includes them in `data/raw/`, and a reduced copy in
+`data/benchmark/`, so results can be reproduced. Check the terms yourself before reusing it. The Apache-2.0 licence covers the code,
 not the data. If you have a concern about the included data, please open an issue.

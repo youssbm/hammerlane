@@ -29,4 +29,4 @@ New here? Read them in the order above, as far as you need.
 | `tests/` | Tests; no download needed |
 | `benchmarks/results/` | Published results |
 | `data/benchmark/` | The data the published results use |
-| `data/raw/` | Your downloads, ignored by git |
+| `data/raw/` | Original federal files; anything else you download there is ignored |

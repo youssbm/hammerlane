@@ -4,3 +4,6 @@
 *.gz binary
 *.npz binary
 *.png binary
+*.zip binary
+# Keep the fetched crash files byte for byte.
+data/raw/*.csv -text

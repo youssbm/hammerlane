@@ -38,9 +38,11 @@ It predicts **crashes, not insurance losses**: there are no claims or premiums i
 | Safety snapshot | Inspections and violations in five categories over 24 months | Archived FMCSA file |
 | Crash File | Crash history and the label | [data.transportation.gov](https://data.transportation.gov/d/aayw-vxb3) |
 
-**The data is in the repository**, in [`data/benchmark/`](data/benchmark/README.md): the finished
-table of 34,212 carriers and the source rows it is built from. Names, contact details and real USDOT
-numbers are left out. See the [dataset guide](docs/datasets.md).
+**The data is in the repository.** [`data/benchmark/`](data/benchmark/README.md) has the finished
+table of 34,212 carriers, and [`data/raw/`](data/README.md) has the original federal files. The
+original census file includes carriers' contact details; please read the
+[notes on using it](data/README.md#contact-details-in-the-census-file). See also the
+[dataset guide](docs/datasets.md).
 
 ## Feature engineering
 
@@ -131,8 +133,8 @@ python -m hammerlane benchmark --models size_only logistic lightgbm xgboost --ou
 ```
 
 Nothing is downloaded: the data ships with the repository. `--from-source` rebuilds it from the
-federal files (about 83 MB). `--all` uses every carrier instead of the 10% sample and needs that
-download. `--features base all` picks feature sets,
+original files. `--all` uses every carrier instead of the 10% sample and fetches more crash records.
+`--features base all` picks feature sets,
 `--resume` continues a stopped run, and `python -m hammerlane ablation` reruns the feature block test.
 Without `--out`, results are written over the published ones in `benchmarks/results/`.
 

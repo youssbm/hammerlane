@@ -9,6 +9,8 @@ semantic versioning.
 
 - The benchmark data in `data/benchmark/`: the modelling table and the source rows behind it, without
   contact details or real USDOT numbers. The benchmark now runs with no download.
+- The original federal files for the September 2020 snapshot in `data/raw/`, unchanged. The census
+  file includes carriers' contact details as FMCSA publishes them.
 - The saved test-set predictions.
 - `--from-source`, to build from the federal files instead.
 

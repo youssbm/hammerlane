@@ -25,17 +25,16 @@ The other 13 features of the full set of 68 compare a carrier with similar-sized
 fitted on training rows during a run, so they are not columns of this table. Every column is
 explained in the [feature dictionary](../../docs/features.md).
 
-## What was removed
+## What is left out
 
-- **No names, addresses, telephone numbers or email addresses.** The original census file has all of
-  these. None of them is here.
-- **No real USDOT or crash report numbers.** `carrier_id` and `DOT_NUMBER` are made up. They keep the
+- **Names, addresses, telephone numbers and email addresses.** The original census file has them; these
+  tables do not.
+- **Real USDOT and crash report numbers.** `carrier_id` and `DOT_NUMBER` are made up. They keep the
   original order, so splits and results are unchanged.
-- **Only modelled carriers.** Carriers outside the sample or without an inspection are left out.
+- **Carriers outside the sample** or without an inspection.
 
-This is not anonymisation. The remaining values come from public federal files, so someone holding
-those files could match a row back to its carrier. Please do not try to, and do not use this data to
-make decisions about real companies.
+These tables are not anonymous: the [original files](../README.md) are in this repository too, so a
+row can be matched back to its carrier. Do not use this data to make decisions about real companies.
 
 ## Source and terms
 

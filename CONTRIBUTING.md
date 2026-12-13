@@ -28,7 +28,7 @@ Tests need no download: they use made-up data and `data/benchmark/`.
 - Every model is tested on the same rows, and reported with `within_band_auc` and the `size_only`
   baseline.
 - Decide on a feature block before testing it.
-- Never commit anything from `data/raw/`, and never put real carrier names, contacts or numbers in
+- Do not add files to `data/raw/`, and never put real carrier names, contacts or numbers in
   tests or examples.
 
 ## Adding a feature

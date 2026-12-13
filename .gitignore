@@ -7,11 +7,16 @@ dist/
 .pytest_cache/
 .ruff_cache/
 
-# Raw data and caches hold carrier records: never commit them
+# Only the five source files of the published snapshot are tracked in data/raw
 data/raw/*
-!data/raw/.gitkeep
 *.zip
 *.part
+!data/raw/.gitkeep
+!data/raw/FMCSA_CENSUS1_2020Sep.zip
+!data/raw/SMS_AB_PassProperty_2020Sep.zip
+!data/raw/crash_records_20200925_5y_digit7.csv
+!data/raw/crashes_20190926_20200925_digit7_known20200925.csv
+!data/raw/crashes_20201001_20210930_digit7.csv
 
 # Model weights and third-party code
 *.ckpt

@@ -14,8 +14,8 @@ Include the affected version or commit, steps to reproduce and the impact.
 
 ## What matters here
 
-- Personal data: the census file contains contact details, and nothing from `data/raw/` should ever
-  be committed or published.
+- Personal data: the census file in `data/raw/` contains contact details published by FMCSA. Report
+  any place where they are copied elsewhere in the project.
 - Loading downloaded archives and model files. LimiX checkpoints are not bundled; check the SHA-256
   in the [LimiX guide](docs/limix.md) before using one.
 - Credentials or tokens appearing in the repository.

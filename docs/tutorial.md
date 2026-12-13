@@ -47,16 +47,16 @@ Run every command below from the repository folder.
 ## 3. The data
 
 You already have it. [`data/benchmark/`](../data/benchmark/README.md) holds the 34,212 carriers this
-project models, without names, contact details or real USDOT numbers.
+project models. The original federal files are in [`data/raw/`](../data/README.md).
 
-If you want to check it against the original federal files:
+To check the original files and rebuild the table from them:
 
 ```bash
 python -m hammerlane download
 ```
 
-This fetches two archived files for September 2020 (about 83 MB), checks them against pinned
-checksums, and pulls the matching crash records from the public FMCSA API. It ends with:
+It verifies the two archived files against pinned checksums, fetching only what is missing, and ends
+with:
 
 ```text
 FMCSA_CENSUS1_2020Sep.zip: sha256 ca6eaa02... (verified)
@@ -64,7 +64,8 @@ SMS_AB_PassProperty_2020Sep.zip: sha256 66fe9ee5... (verified)
 2020-09: 34212 carriers, 13.8% crashed between 2020-10-01 and 2021-09-30
 ```
 
-The downloads land in `data/raw/`, which git ignores.
+The census file includes carriers' contact details. The code never loads them, and you should not
+use them.
 
 ## 4. Meet the three datasets
 
