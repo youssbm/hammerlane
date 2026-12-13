@@ -16,17 +16,7 @@ design that stops fleet size from doing all the work.
 > **New here?** Start with the [tutorial](docs/tutorial.md). It explains the datasets, what is
 > predicted and how to read the results, with no insurance background needed.
 
-```mermaid
-flowchart LR
-  subgraph sources [Public FMCSA data]
-    A[Census<br/>who and how big]
-    B[Roadside inspections<br/>24 months]
-    C[Crash File]
-  end
-  sources --> F[68 features<br/>as known on 25 Sep 2020]
-  F --> M[LimiX-2<br/>LightGBM, XGBoost<br/>logistic regression]
-  M --> P[Probability of a crash<br/>Oct 2020 to Sep 2021]
-```
+![Census, roadside inspections and the Crash File become 68 features as known on 25 September 2020, which LimiX-2, XGBoost, LightGBM and logistic regression turn into the probability of a crash from October 2020 to September 2021](docs/assets/pipeline.png)
 
 ## What it predicts
 

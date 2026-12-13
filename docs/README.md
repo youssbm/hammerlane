@@ -24,7 +24,7 @@ New here? Read them in the order above, as far as you need.
 | `hammerlane/benchmark.py`, `ablation.py` | The two experiments |
 | `hammerlane/cli.py` | `python -m hammerlane ...` |
 | `examples/` | Two short scripts used by the tutorial |
-| `scripts/` | Rebuilds the feature dictionary and the README banner |
+| `scripts/` | Rebuilds the feature dictionary, the banner and the diagrams |
 | `tests/` | Tests on made-up data; no download needed |
 | `benchmarks/results/` | Published results |
 | `data/raw/` | Your downloads, ignored by git |

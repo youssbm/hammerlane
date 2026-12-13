@@ -85,11 +85,7 @@ The full field list and the traps in these files are in the [dataset guide](data
 
 ## 5. What exactly is predicted
 
-```mermaid
-flowchart LR
-  A["Before 25 September 2020<br/><b>features</b><br/>census, inspections,<br/>crashes already on file"] --> B["25 September 2020<br/><b>snapshot date</b>"]
-  B --> C["1 October 2020 to 30 September 2021<br/><b>label</b><br/>any recordable crash?"]
-```
+![Features use only what was known before 25 September 2020, the snapshot date. The label is any recordable crash from 1 October 2020 to 30 September 2021](assets/timeline.png)
 
 - **One row** is one carrier with at least one roadside inspection in the 24 months before the
   snapshot.
