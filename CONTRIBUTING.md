@@ -18,7 +18,7 @@ python -m ruff format --check hammerlane tests scripts examples
 python -m pytest -q
 ```
 
-Tests use made-up data and need no download.
+Tests need no download: they use made-up data and `data/benchmark/`.
 
 ## Rules
 

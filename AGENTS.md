@@ -33,6 +33,8 @@ predicts crashes, not losses.
 ## Data and privacy
 
 - Never commit anything from `data/raw/`. The census file contains personal contact details.
+- `data/benchmark/` is the only real data in git. Rebuild it with `scripts/make_benchmark_data.py`;
+  never add contact fields or real USDOT numbers to it.
 - Load named columns only. Never add names, addresses, phone numbers, email or VINs as features,
   test fixtures or examples. Test fixtures are synthetic.
 

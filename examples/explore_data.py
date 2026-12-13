@@ -1,6 +1,6 @@
 """Look at the modelling table: who crashes, and why fleet size is the trap.
 
-Run from the repository root (downloads about 83 MB the first time):
+Run from the repository root. Uses the included data, so nothing is downloaded:
 
     python examples/explore_data.py
 

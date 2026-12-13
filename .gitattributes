@@ -1,3 +1,6 @@
 # Store text files with LF line endings in the repository, whatever the local platform.
 * text=auto eol=lf
 *.gif binary
+*.gz binary
+*.npz binary
+*.png binary

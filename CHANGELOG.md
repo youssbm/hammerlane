@@ -3,6 +3,15 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [Unreleased]
+
+### Added
+
+- The benchmark data in `data/benchmark/`: the modelling table and the source rows behind it, without
+  contact details or real USDOT numbers. The benchmark now runs with no download.
+- The saved test-set predictions.
+- `--from-source`, to build from the federal files instead.
+
 ## [0.1.0] - 2026-12-14
 
 First public release.

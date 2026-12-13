@@ -16,6 +16,7 @@ New here? Read them in the order above, as far as you need.
 | Path | Contents |
 |---|---|
 | `hammerlane/data.py` | Downloads and loaders |
+| `hammerlane/included.py` | Reads and writes the included data |
 | `hammerlane/features.py` | Builds the table and labels; describes the base features |
 | `hammerlane/engineering.py` | The engineered features, each declared once |
 | `hammerlane/models.py` | The models and their fixed settings |
@@ -25,6 +26,7 @@ New here? Read them in the order above, as far as you need.
 | `hammerlane/cli.py` | `python -m hammerlane ...` |
 | `examples/` | Two short scripts used by the tutorial |
 | `scripts/` | Rebuilds the feature dictionary, the banner and the diagrams |
-| `tests/` | Tests on made-up data; no download needed |
+| `tests/` | Tests; no download needed |
 | `benchmarks/results/` | Published results |
+| `data/benchmark/` | The data the published results use |
 | `data/raw/` | Your downloads, ignored by git |

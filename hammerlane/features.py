@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from hammerlane import data, engineering
+from hammerlane import data, engineering, included
 from hammerlane.engineering import BASIC_TOPICS, FeatureSpec
 
 SIZE_FEATURES = ["power_units"]
@@ -156,8 +156,8 @@ def assemble(
     return X, y.rename("crash_next_12m")
 
 
-def build_dataset(month: str, raw_dir: Path, digit: int | None = 7) -> Dataset:
-    """Load one snapshot and its labels. Downloads anything missing."""
+def load_sources(month: str, raw_dir: Path, digit: int | None = 7) -> included.Sources:
+    """Read one snapshot and its crashes from the federal files, downloading anything missing."""
     census_zip, scores_zip = data.download_snapshot(month, raw_dir)
     as_of = data.snapshot_date(census_zip, month)
     start, end = data.label_window(as_of)
@@ -169,12 +169,39 @@ def build_dataset(month: str, raw_dir: Path, digit: int | None = 7) -> Dataset:
         as_of - dt.timedelta(days=365), as_of, raw_dir, digit, known_by=as_of
     )
     future = data.fetch_crash_counts(start, end, raw_dir, digit)
+    records = data.fetch_crash_records(as_of, raw_dir, digit, engineering.HISTORY_YEARS)
+    return included.Sources(
+        as_of=as_of,
+        census=data.load_census(census_zip),
+        safety=data.load_scores(scores_zip),
+        prior=prior,
+        future=future,
+        records=records,
+    )
+
+
+def build_dataset(
+    month: str,
+    raw_dir: Path,
+    digit: int | None = 7,
+    folder: Path | None = included.BENCHMARK_DIR,
+) -> Dataset:
+    """Build one snapshot and its labels.
+
+    Uses the data included in ``folder`` when it covers the request. Otherwise, or with
+    ``folder=None``, reads the federal files in ``raw_dir``, downloading anything missing.
+    """
+    sources = included.load(folder, month, digit) if folder else None
+    if sources is None:
+        sources = load_sources(month, raw_dir, digit)
     X, y = assemble(
-        data.load_census(census_zip), data.load_scores(scores_zip), prior, future, as_of, digit
+        sources.census, sources.safety, sources.prior, sources.future, sources.as_of, digit
     )
     base = list(X.columns)
-    records = data.fetch_crash_records(as_of, raw_dir, digit, engineering.HISTORY_YEARS)
     X = X.join(engineering.rate_features(X)).join(
-        engineering.history_features(records, as_of, X["power_units"])
+        engineering.history_features(sources.records, sources.as_of, X["power_units"])
     )
-    return Dataset(X=X, y=y, month=month, as_of=as_of, label_start=start, label_end=end, base=base)
+    start, end = data.label_window(sources.as_of)
+    return Dataset(
+        X=X, y=y, month=month, as_of=sources.as_of, label_start=start, label_end=end, base=base
+    )

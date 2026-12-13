@@ -38,8 +38,9 @@ It predicts **crashes, not insurance losses**: there are no claims or premiums i
 | Safety snapshot | Inspections and violations in five categories over 24 months | Archived FMCSA file |
 | Crash File | Crash history and the label | [data.transportation.gov](https://data.transportation.gov/d/aayw-vxb3) |
 
-The data is downloaded by the code and never stored in this repository. See the
-[dataset guide](docs/datasets.md).
+**The data is in the repository**, in [`data/benchmark/`](data/benchmark/README.md): the finished
+table of 34,212 carriers and the source rows it is built from. Names, contact details and real USDOT
+numbers are left out. See the [dataset guide](docs/datasets.md).
 
 ## Feature engineering
 
@@ -125,12 +126,13 @@ Then:
 
 ```bash
 python examples/one_carrier.py       # features for an invented carrier, no download
-python -m hammerlane download        # about 83 MB of archived files, plus crash records
 python examples/explore_data.py      # who crashes, and a first model
 python -m hammerlane benchmark --models size_only logistic lightgbm xgboost --out runs/first
 ```
 
-`--all` uses every carrier instead of the 10% sample, `--features base all` picks feature sets,
+Nothing is downloaded: the data ships with the repository. `--from-source` rebuilds it from the
+federal files (about 83 MB). `--all` uses every carrier instead of the 10% sample and needs that
+download. `--features base all` picks feature sets,
 `--resume` continues a stopped run, and `python -m hammerlane ablation` reruns the feature block test.
 Without `--out`, results are written over the published ones in `benchmarks/results/`.
 
@@ -227,8 +229,8 @@ If you use LimiX-2, also cite it as its model card asks.
 
 ## Licence
 
-Code: [Apache-2.0](LICENSE). The data keeps its own terms, described in the
-[dataset guide](docs/datasets.md#terms-of-use). LimiX-2 weights are under the StableAI LimiX
+Code: [Apache-2.0](LICENSE). The data in `data/benchmark/` is not covered by it and keeps its own
+terms, described in the [dataset guide](docs/datasets.md#terms-of-use). LimiX-2 weights are under the StableAI LimiX
 Non-Commercial License v1.0 and are not included.
 
 ## Project owner

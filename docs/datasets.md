@@ -9,8 +9,9 @@ USDOT number.
 | [Safety snapshot](#safety-snapshot) | 623,004 carriers, 4.5 MB zipped | Internet Archive copy of an FMCSA file | Features, and who is included |
 | [Crash File](#crash-file) | a few MB for the 10% sample | [data.transportation.gov](https://data.transportation.gov/d/aayw-vxb3) | Features and the label |
 
-`python -m hammerlane download` fetches all three into `data/raw/`. None of it is committed to this
-repository.
+The rows and columns the project uses are included in
+[`data/benchmark/`](../data/benchmark/README.md), with made-up carrier ids and no contact details.
+`python -m hammerlane download` fetches the originals into `data/raw/`, which is never committed.
 
 ## Census snapshot
 
@@ -113,5 +114,6 @@ its columns and row counts before trusting a result.
 ## Terms of use
 
 The federal data portal states no licence for these datasets, and the snapshot files come from a
-third-party web archive. Check the terms yourself before redistributing anything derived from them.
-The Apache-2.0 licence of this repository covers the code, not the data.
+third-party web archive. This repository includes a reduced copy in `data/benchmark/` so results can
+be reproduced. Check the terms yourself before reusing it. The Apache-2.0 licence covers the code,
+not the data. If you have a concern about the included data, please open an issue.

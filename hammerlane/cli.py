@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from hammerlane import ablation, benchmark, limix_scorer
+from hammerlane import ablation, benchmark, included, limix_scorer
 from hammerlane.engineering import FEATURE_SETS
 from hammerlane.features import build_dataset
 from hammerlane.models import REGISTRY
@@ -22,6 +22,11 @@ def main(argv: list[str] | None = None) -> None:
             "--digit", type=int, default=7, help="keep USDOT numbers ending in this digit (10%%)"
         )
         command.add_argument("--all", action="store_true", help="use every carrier")
+        command.add_argument(
+            "--from-source",
+            action="store_true",
+            help="ignore the included data and build from the federal files",
+        )
     run = commands.choices["benchmark"]
     run.add_argument("--test-snapshot", help="train on --snapshot, test on this later one")
     run.add_argument("--models", nargs="+", choices=list(REGISTRY))
@@ -38,7 +43,10 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     digit = None if args.all else args.digit
 
-    train = build_dataset(args.snapshot, args.raw_dir, digit)
+    # ``download`` is there to fetch and check the originals.
+    source_only = args.from_source or args.command == "download"
+    folder = None if source_only else included.BENCHMARK_DIR
+    train = build_dataset(args.snapshot, args.raw_dir, digit, folder)
     print(
         f"{args.snapshot}: {len(train.y)} carriers, {train.y.mean():.1%} crashed "
         f"between {train.label_start} and {train.label_end}"
@@ -50,7 +58,9 @@ def main(argv: list[str] | None = None) -> None:
         print(f"Saved to {args.out}")
         return
 
-    test = build_dataset(args.test_snapshot, args.raw_dir, digit) if args.test_snapshot else None
+    test = None
+    if args.test_snapshot:
+        test = build_dataset(args.test_snapshot, args.raw_dir, digit, folder)
     models = args.models
     if not models:
         models = [m for m in REGISTRY if m != "limix" or limix_scorer.is_available()]

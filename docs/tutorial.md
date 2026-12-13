@@ -5,7 +5,7 @@ answer. No insurance background is needed.
 
 1. [The question](#1-the-question)
 2. [Set up](#2-set-up)
-3. [Get the data](#3-get-the-data)
+3. [The data](#3-the-data)
 4. [Meet the three datasets](#4-meet-the-three-datasets)
 5. [What exactly is predicted](#5-what-exactly-is-predicted)
 6. [Look at the data](#6-look-at-the-data)
@@ -32,7 +32,7 @@ This predicts **crashes, not insurance losses**. There are no claims or premiums
 
 ## 2. Set up
 
-You need Python 3.10 or newer and about 100 MB of disk for the data.
+You need Python 3.10 or newer.
 
 ```bash
 git clone https://github.com/youssbm/hammerlane
@@ -44,13 +44,18 @@ python -m pip install -e ".[trees,dev]"
 
 Run every command below from the repository folder.
 
-## 3. Get the data
+## 3. The data
+
+You already have it. [`data/benchmark/`](../data/benchmark/README.md) holds the 34,212 carriers this
+project models, without names, contact details or real USDOT numbers.
+
+If you want to check it against the original federal files:
 
 ```bash
 python -m hammerlane download
 ```
 
-This fetches two archived federal files for September 2020 (about 83 MB), checks them against pinned
+This fetches two archived files for September 2020 (about 83 MB), checks them against pinned
 checksums, and pulls the matching crash records from the public FMCSA API. It ends with:
 
 ```text
@@ -59,8 +64,7 @@ SMS_AB_PassProperty_2020Sep.zip: sha256 66fe9ee5... (verified)
 2020-09: 34212 carriers, 13.8% crashed between 2020-10-01 and 2021-09-30
 ```
 
-Everything lands in `data/raw/`, which git ignores. The files stay zipped; the loader reads inside
-them.
+The downloads land in `data/raw/`, which git ignores.
 
 ## 4. Meet the three datasets
 

@@ -1,0 +1,10 @@
+{
+  "month": "2020-09",
+  "digit": 7,
+  "crash_file_fetched": "2026-12-13",
+  "source_sha256": {
+    "FMCSA_CENSUS1_2020Sep.zip": "ca6eaa02c8a4d52e1ab53ed99c53544d17efa649714acc6f775f8e7feb51502f",
+    "SMS_AB_PassProperty_2020Sep.zip": "66fe9ee5d8013e51f2dd062c9982c646a1c07491b3909619aef3d2345103cba7"
+  },
+  "as_of": "2020-09-25"
+}
