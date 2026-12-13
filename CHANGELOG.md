@@ -1,0 +1,18 @@
+# Changelog
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+semantic versioning.
+
+## [0.1.0] - 2026-12-13
+
+First public release.
+
+### Added
+
+- Point-in-time table of 34,212 carriers from the September 2020 FMCSA census, safety and crash data,
+  with a label for crashes in the following 12 months.
+- 68 features, each described in a generated dictionary.
+- Benchmark of LimiX-2, LightGBM, XGBoost, logistic regression and a fleet-size baseline, with a
+  size-adjusted AUC, paired bootstrap intervals and a feature block ablation.
+- Saved results for a random split of the 2020 snapshot.
+- Tutorial, dataset guide, methodology, LimiX-2 setup guide and two example scripts.

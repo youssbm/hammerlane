@@ -204,10 +204,36 @@ The [documentation index](docs/README.md) also maps the code.
 - **Scores are not calibrated to any insurer's book** and are not a basis for decisions about real
   companies.
 
-## Contributing and citation
+## Roadmap
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). To cite the project, use
-[CITATION.cff](CITATION.cff). If you use LimiX-2, also cite it as its model card asks.
+Ideas, not promises:
+
+- An out-of-time test on later snapshots.
+- Probability calibration.
+- Other tabular foundation models beside LimiX-2.
+- Insurance filing and operating-authority history as point-in-time features.
+- A run on every carrier instead of the 10% sample.
+
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[code of conduct](CODE_OF_CONDUCT.md). The rules that keep results honest are in
+[AGENTS.md](AGENTS.md). Report security problems as described in [SECURITY.md](SECURITY.md). Changes
+are listed in the [changelog](CHANGELOG.md).
+
+## Citation
+
+```bibtex
+@software{hammerlane2026,
+  title   = {Hammerlane: trucking crash risk with tabular foundation models and classic machine learning},
+  author  = {Ben Mahmoud, Youssef},
+  year    = {2026},
+  version = {0.1.0},
+  url     = {https://github.com/youssbm/hammerlane}
+}
+```
+
+If you use LimiX-2, also cite it as its model card asks.
 
 ## Licence
 
