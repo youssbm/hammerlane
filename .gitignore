@@ -7,7 +7,7 @@ dist/
 .pytest_cache/
 .ruff_cache/
 
-# Only the five source files of the published snapshot are tracked in data/raw
+# Only the source files of the two published snapshots are tracked in data/raw
 data/raw/*
 *.zip
 *.part
@@ -17,6 +17,11 @@ data/raw/*
 !data/raw/crash_records_20200925_5y_digit7.csv
 !data/raw/crashes_20190926_20200925_digit7_known20200925.csv
 !data/raw/crashes_20201001_20210930_digit7.csv
+!data/raw/FMCSA_CENSUS1_2021Oct.zip
+!data/raw/SMS_AB_PassProperty_2021Oct.zip
+!data/raw/crash_records_20211029_5y_digit7.csv
+!data/raw/crashes_20201029_20211029_digit7_known20211029.csv
+!data/raw/crashes_20211101_20221031_digit7.csv
 
 # Model weights and third-party code
 *.ckpt

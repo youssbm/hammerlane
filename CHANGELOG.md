@@ -3,6 +3,16 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 semantic versioning.
 
+## [Unreleased]
+
+### Added
+
+- A next-year test: train on September 2020, test on October 2021, with all models. No score changed
+  by more than chance could explain.
+- The October 2021 source files in `data/raw/`, with pinned checksums. The census file includes
+  carriers' contact details.
+- `scripts/compare_time_split.py`, for the change between the two tests with intervals.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

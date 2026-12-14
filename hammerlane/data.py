@@ -23,8 +23,8 @@ CRASH_API = "https://data.transportation.gov/resource/aayw-vxb3.json"
 CENSUS_NAME = "FMCSA_CENSUS1_{tag}.zip"
 SCORES_NAME = "SMS_AB_PassProperty_{tag}.zip"
 
-# Snapshot month -> Wayback capture times of the (census, scores) files. Only 2020-09 has been
-# downloaded and checked; the others are listed in the archive index but are unverified.
+# Snapshot month -> Wayback capture times of the (census, scores) files. Only 2020-09 and 2021-10
+# have been downloaded and checked; the others are listed in the archive index but are unverified.
 SNAPSHOTS: dict[str, tuple[str, str]] = {
     "2016-09": ("20161103113850", "20161103120011"),
     "2016-10": ("20170126020754", "20170309204825"),
@@ -52,6 +52,8 @@ SNAPSHOTS: dict[str, tuple[str, str]] = {
 SHA256 = {
     "FMCSA_CENSUS1_2020Sep.zip": "ca6eaa02c8a4d52e1ab53ed99c53544d17efa649714acc6f775f8e7feb51502f",
     "SMS_AB_PassProperty_2020Sep.zip": "66fe9ee5d8013e51f2dd062c9982c646a1c07491b3909619aef3d2345103cba7",
+    "FMCSA_CENSUS1_2021Oct.zip": "2e7b8560b607446223ccb84fe69e30269c615d3f5139b642927f44bb7552e0fd",
+    "SMS_AB_PassProperty_2021Oct.zip": "8f6d991f918b3056af1735dc8a91377802101b42825a9c237250ef46b3badd0e",
 }
 
 CENSUS_COLUMNS = [

@@ -32,8 +32,9 @@ predicts crashes, not losses.
 
 ## Data and privacy
 
-- `data/raw/` tracks exactly the five source files of the published snapshot. Do not commit others.
-- The census file contains personal contact details. Never copy them or carrier names into code,
+- `data/raw/` tracks only the source files of the two published snapshots (2020-09 and 2021-10).
+  Do not commit others.
+- The census files contain personal contact details. Never copy them or carrier names into code,
   fixtures, examples, issues or documents.
 - Rebuild `data/benchmark/` with `scripts/make_benchmark_data.py`; never add contact fields or real
   USDOT numbers to it.

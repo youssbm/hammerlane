@@ -41,12 +41,18 @@ example rows (the *context*) and predicts new rows in one pass.
 
 - Each run holds out 5,000 carriers, stratified on the label. Three random splits are averaged.
 - `same_context`: every model learns from the same 5,000 rows that LimiX gets as context.
-- `all_rows`: the classic models learn from all 29,212 other carriers. This is how they would be used,
-  and it keeps the comparison honest.
+- `all_rows`: the classic models learn from all 29,212 other carriers (all 34,212 in the next-year
+  test). This is how they would be used, and it keeps the comparison honest.
 
 With one snapshot the split is random. `--test-snapshot` trains on one snapshot and tests on a later
 one; the two must be at least 13 months apart so that training labels are complete before the test
-date. No out-of-time result has been published yet.
+date.
+
+The published time test trains on September 2020 and tests on October 2021
+([results](../benchmarks/results/time_split/summary.md)). The change from the same-year score uses
+different test carriers on each side, so each side is bootstrapped on its own
+([changes](../benchmarks/results/time_split/change.md)). Rebuild that table with
+`python scripts/compare_time_split.py`.
 
 ## Metrics
 

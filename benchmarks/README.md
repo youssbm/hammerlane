@@ -7,6 +7,8 @@
 | `results.csv` | One row per split, feature set, model and budget | `benchmark` |
 | `config.json` | The settings of the run, checked by `--resume` | `benchmark` |
 | [ablation.md](results/ablation.md), `ablation.csv` | What each feature block adds, classic models, all carriers | `ablation` |
+| [time_split/](results/time_split/summary.md) | The same files for training on September 2020 and testing on October 2021 | `benchmark --test-snapshot 2021-10` |
+| [time_split/change.md](results/time_split/change.md) | Change from the same-year to the next-year scores | `scripts/compare_time_split.py` |
 
 `benchmark` also writes predictions to `results/predictions/`: for each test row, the predicted
 probability, the outcome and the fleet size, with no carrier id. They are included so the paired

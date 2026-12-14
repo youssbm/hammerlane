@@ -108,8 +108,13 @@ Things to know:
 
 ## Other snapshots
 
+The next-year test uses **October 2021** (data run of 29 October 2021): 36,854 carriers in the sample,
+of which 13.9% crashed between November 2021 and October 2022. Its files have the same columns as
+the 2020 ones. More of its carriers are newly registered (14% against 8%) and slightly more have no
+mileage on file (8% against 5%).
+
 The code lists 21 months for which the archive holds both files, from 2016 to 2025. Only September
-2020 has been downloaded, checked and checksum-pinned. Treat any other month as unverified: compare
+2020 and October 2021 have been downloaded, checked and checksum-pinned. Treat any other month as unverified: compare
 its columns and row counts before trusting a result.
 
 ## Terms of use

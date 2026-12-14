@@ -40,8 +40,8 @@ It predicts **crashes, not insurance losses**: there are no claims or premiums i
 
 **The data is in the repository.** [`data/benchmark/`](data/benchmark/README.md) has the finished
 table of 34,212 carriers, and [`data/raw/`](data/README.md) has the original federal files. The
-original census file includes carriers' contact details; please read the
-[notes on using it](data/README.md#contact-details-in-the-census-file). See also the
+original census files include carriers' contact details; please read the
+[notes on using them](data/README.md#contact-details-in-the-census-files). See also the
 [dataset guide](docs/datasets.md).
 
 ## Feature engineering
@@ -99,6 +99,32 @@ The engineered features also helped LimiX: AUC 0.8026 to 0.8061, or +0.0036 (+0.
 Its change within fleet size, +0.0030 (-0.0021 to +0.0081), is too small to tell from noise on 5,000
 test rows.
 
+### A year later
+
+**The models hold up.** Here they learn from September 2020 and are tested on 5,000 carriers as
+known in October 2021, predicting crashes from November 2021 to October 2022.
+
+| Model | Training rows | AUC | AUC within fleet size | AUC in the same-year test |
+|---|---:|---:|---:|---:|
+| **LimiX-2** | 5,000 | **0.8023** | **0.6716** | 0.8061 |
+| XGBoost | 5,000 | 0.7956 | 0.6611 | 0.7979 |
+| LightGBM | 5,000 | 0.7926 | 0.6574 | 0.7955 |
+| Logistic regression | 5,000 | 0.7932 | 0.6616 | 0.7948 |
+| XGBoost | 34,212 | 0.8028 | 0.6689 | 0.8074 |
+| LightGBM | 34,212 | 0.8025 | 0.6680 | 0.8069 |
+| Logistic regression | 34,212 | 0.8012 | 0.6670 | 0.8045 |
+| Fleet size only | 34,212 | 0.7667 | 0.5594 | 0.7633 |
+
+- **No score changed by more than chance could explain.** Within fleet size every model scored 0.008
+  to 0.019 lower, but each 95% interval includes zero ([changes](benchmarks/results/time_split/change.md)).
+- **The ranking is the same.** LimiX beats XGBoost given 5,000 rows (+0.0067, +0.0035 to +0.0099)
+  and draws level with it trained on every row (-0.0005, -0.0037 to +0.0027).
+- **One difference:** the engineered features no longer clearly help LimiX (+0.0018, -0.0009 to
+  +0.0045).
+
+It is a single step forward in time, and 73% of the carriers in the 2021 pool were also in the 2020
+one, so this tests a new period more than new companies.
+
 How to read this:
 
 - **AUC within fleet size** compares carriers only with others of a similar size. It is the number to
@@ -130,6 +156,7 @@ Then:
 python examples/one_carrier.py       # features for an invented carrier, no download
 python examples/explore_data.py      # who crashes, and a first model
 python -m hammerlane benchmark --models size_only logistic lightgbm xgboost --out runs/first
+python -m hammerlane benchmark --test-snapshot 2021-10 --models size_only xgboost --out runs/later
 ```
 
 Nothing is downloaded: the data ships with the repository. `--from-source` rebuilds it from the
@@ -188,8 +215,8 @@ The [documentation index](docs/README.md) also maps the code.
 ## Limitations
 
 - **Crashes, not losses.** No claims or premium data.
-- **One snapshot.** The results use a random split of one year, which overlaps the pandemic. They say
-  nothing yet about stability over time.
+- **Two years only.** The main results use a random split of one year, which overlaps the pandemic,
+  and stability over time is tested one year forward.
 - **Exposure.** Inspection counts partly reflect how much a carrier drives, so some of the lift over
   fleet size may be exposure and not safety behaviour.
 - **Coverage.** About 31% of carriers that crashed in the label year had no inspection on file and are
@@ -202,7 +229,7 @@ The [documentation index](docs/README.md) also maps the code.
 
 Ideas, not promises:
 
-- An out-of-time test on later snapshots.
+- Time tests on more, and later, snapshots.
 - Probability calibration.
 - Other tabular foundation models beside LimiX-2.
 - Insurance filing and operating-authority history as point-in-time features.

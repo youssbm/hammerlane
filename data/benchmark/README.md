@@ -1,7 +1,7 @@
 # The benchmark data
 
-Everything behind the published results, so nothing has to be downloaded: 34,212 US motor carriers,
-as known on 25 September 2020.
+The data behind the same-year results: 34,212 US motor carriers, as known on 25 September 2020. The
+next-year test reads the [original files](../README.md) for October 2021.
 
 | File | Rows | Contents |
 |---|---:|---|
