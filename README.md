@@ -249,7 +249,7 @@ are listed in the [changelog](CHANGELOG.md).
   title   = {Hammerlane: trucking crash risk with tabular foundation models and classic machine learning},
   author  = {Ben Mahmoud, Youssef},
   year    = {2026},
-  version = {0.2.0},
+  version = {0.3.0},
   url     = {https://github.com/youssbm/hammerlane}
 }
 ```

@@ -5,7 +5,7 @@ title: "Hammerlane: trucking crash risk with tabular foundation models and class
 authors:
   - family-names: "Ben Mahmoud"
     given-names: "Youssef"
-version: "0.2.0"
+version: "0.3.0"
 date-released: 2026-12-14
 keywords:
   - insurance underwriting
