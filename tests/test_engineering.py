@@ -13,21 +13,25 @@ def table(n=40, seed=0):
     rng = np.random.default_rng(seed)
     X = pd.DataFrame(
         {
-            "power_units": rng.integers(1, 40, n).astype(float),
-            "drivers": rng.integers(1, 40, n).astype(float),
-            "mileage": rng.integers(0, 2, n) * 50_000.0,
-            "years_registered": rng.random(n) * 10,
-            "days_since_update": rng.integers(0, 1500, n).astype(float),
-            "insp_total": rng.integers(1, 20, n).astype(float),
+            "vehicle_count": rng.integers(1, 40, n).astype(float),
+            "driver_count": rng.integers(1, 40, n).astype(float),
+            "annual_miles": rng.integers(0, 2, n) * 50_000.0,
+            "registration_age_years": rng.random(n) * 10,
+            "days_since_form_update": rng.integers(0, 1500, n).astype(float),
+            "inspection_count": rng.integers(1, 20, n).astype(float),
         }
     )
     for kind in ("driver", "vehicle"):
-        X[f"{kind}_insp_total"] = X["insp_total"]
-        X[f"{kind}_oos_insp_total"] = (X["insp_total"] * rng.random(n)).round()
-    for basic in engineering.BASICS:
-        X[f"{basic}_insp_w_viol"] = (X["insp_total"] * rng.random(n)).round()
-        X[f"{basic}_measure"] = rng.random(n)
-        X[f"{basic}_ac"] = 0.0
+        X[f"{kind}_inspection_count"] = X["inspection_count"]
+        X[f"{kind}_out_of_service_inspection_count"] = (
+            X["inspection_count"] * rng.random(n)
+        ).round()
+    for category in engineering.SAFETY_CATEGORIES:
+        X[f"{category}_violation_inspection_count"] = (
+            X["inspection_count"] * rng.random(n)
+        ).round()
+        X[f"{category}_severity_score"] = rng.random(n)
+        X[f"has_serious_{category}_violation"] = 0.0
     for name in engineering.names("history"):
         X[name] = rng.integers(0, 3, n).astype(float)
     return X
@@ -48,25 +52,25 @@ def test_every_feature_is_declared_once():
 
 
 def test_history_weights_recency_and_severity_and_ignores_the_future():
-    power_units = pd.Series([2.0, 1.0], index=[7, 17])
+    vehicles = pd.Series([2.0, 1.0], index=[7, 17])
     out = engineering.history_features(
         records(
-            (7, "2020-09-01", 0, 1, 0),  # recent injury: weight 3 x severity 2
-            (7, "2019-03-01", 0, 0, 1),  # 12-24 months, tow with hazmat: 1 x 2
+            (7, "2020-09-01", 0, 1, 0),  # recent injury: time weight 3 x severity 2
+            (7, "2019-03-01", 0, 0, 1),  # 12 to 24 months, tow-away with hazmat: 1 x 2
             (7, "2017-01-01", 0, 0, 0),  # older than 24 months
             (7, "2020-10-05", 1, 0, 0),  # after the snapshot
         ),
         AS_OF,
-        power_units,
+        vehicles,
     )
-    assert out.loc[7, "crashes_0_6m"] == 1
-    assert out.loc[7, "crashes_12_24m"] == 1
-    assert out.loc[7, "crashes_24_60m"] == 1
-    assert out.loc[7, "fatal_crashes_24m"] == 0
-    assert out.loc[7, "weighted_crashes"] == 8
-    assert out.loc[7, "days_since_crash"] == 24
-    assert out.loc[7, "crashes_per_unit"] == 1.0
-    assert out.loc[17, "days_since_crash"] == 365 * engineering.HISTORY_YEARS
+    assert out.loc[7, "crashes_0_to_6_months_ago"] == 1
+    assert out.loc[7, "crashes_12_to_24_months_ago"] == 1
+    assert out.loc[7, "crashes_24_to_60_months_ago"] == 1
+    assert out.loc[7, "fatal_crashes_last_24_months"] == 0
+    assert out.loc[7, "weighted_crash_score"] == 8
+    assert out.loc[7, "days_since_last_crash"] == 24
+    assert out.loc[7, "crashes_per_vehicle_last_24_months"] == 1.0
+    assert out.loc[17, "days_since_last_crash"] == 365 * engineering.HISTORY_YEARS
 
 
 def test_credibility_pulls_small_fleets_toward_the_peer_rate():
@@ -95,7 +99,7 @@ def test_peer_statistics_come_from_the_fit_rows_only():
 def test_feature_sets_add_columns_to_the_base():
     fit, test = table(60, 1), table(20, 2)
     fit, test = (f.join(engineering.rate_features(f)) for f in (fit, test))
-    base = ["power_units", "drivers"]
+    base = ["vehicle_count", "driver_count"]
     sizes = {
         name: engineering.apply(name, fit, test, base)[0].shape[1]
         for name in engineering.FEATURE_SETS

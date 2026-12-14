@@ -1,6 +1,6 @@
-# Feature block ablation
+# Effect of each feature block
 
-34212 carriers, 5-fold out-of-fold predictions. Changes are against `base`, with 95% bootstrap intervals.
+34212 carriers, with 5-fold predictions. Each change is a comparison with `base`, with a 95% bootstrap interval.
 
 | model | features | roc_auc | change | within_band_auc | change |
 |---|---|---|---|---|---|

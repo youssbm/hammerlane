@@ -1,8 +1,8 @@
-"""The benchmark data shipped in ``data/benchmark``, so nothing has to be downloaded.
+"""The benchmark data in ``data/benchmark``. With it, no download is necessary.
 
-It holds only the rows and columns the project reads. There are no names, addresses, telephone
-numbers or email addresses, and USDOT and crash report numbers are replaced by made-up ids that keep
-the original order, so results match a build from the source files.
+It has only the rows and columns that the project reads. It has no names, addresses, telephone
+numbers or email addresses. Made-up ids replace the USDOT numbers and crash report numbers. The ids
+keep the original order, so the results are the same as from the source files.
 """
 
 from __future__ import annotations
@@ -15,13 +15,13 @@ from pathlib import Path
 import pandas as pd
 
 BENCHMARK_DIR = Path("data/benchmark")
-# Far above any real USDOT number, and ending in the sample digit.
+# This is much larger than a real USDOT number. Each id ends in the sample digit.
 ID_BASE = 900_000_000
 
 
 @dataclass
 class Sources:
-    """Everything the modelling table is built from."""
+    """All the data that makes the feature table."""
 
     as_of: dt.date
     census: pd.DataFrame
@@ -32,7 +32,7 @@ class Sources:
 
 
 def load(folder: Path, month: str, digit: int | None) -> Sources | None:
-    """Return the included data if it covers this snapshot and sample, otherwise ``None``."""
+    """Give the included data if it has this snapshot and sample. If not, give ``None``."""
     meta_path = folder / "meta.json"
     if not meta_path.exists():
         return None
@@ -50,12 +50,12 @@ def load(folder: Path, month: str, digit: int | None) -> Sources | None:
 
 
 def _csv(frame: pd.DataFrame, path: Path) -> None:
-    # A fixed timestamp keeps the bytes the same from one build to the next.
+    # A constant timestamp gives the same bytes each time.
     frame.to_csv(path, index=False, compression={"method": "gzip", "mtime": 0}, lineterminator="\n")
 
 
 def export(sources: Sources, carriers: pd.Index, folder: Path, meta: dict) -> None:
-    """Write the rows of the modelled ``carriers`` (sorted USDOT numbers) under made-up ids."""
+    """Write the rows of the selected ``carriers`` (sorted USDOT numbers) with made-up ids."""
     ids = pd.Series(
         [ID_BASE + rank * 10 + meta["digit"] for rank in range(1, len(carriers) + 1)],
         index=carriers,

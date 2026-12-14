@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hammerlane"
-version = "0.3.0"
-description = "Trucking crash-risk benchmark: tabular foundation models versus classic machine learning on public FMCSA data."
+version = "0.4.0"
+description = "A trucking crash risk benchmark: tabular foundation models and classic machine learning on public FMCSA data."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"

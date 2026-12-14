@@ -1,13 +1,14 @@
-"""Engineered features, each declared once.
+"""Engineered features. Each feature has one declaration.
 
-Three blocks, chosen from published work before any of them was tested:
+There are three feature blocks. They come from published work, and they were set before any test:
 
-* ``rates``   - exposure-normalised ratios and flags. No fitting.
-* ``history`` - a longer, severity- and recency-weighted crash record. No fitting.
-* ``peers``   - credibility-shrunk rates and peer percentiles. Fitted on training rows only.
+* ``rates``: ratios to the fleet size, and flags. There is no fit step.
+* ``history``: a longer crash record, with weights for severity and age. There is no fit step.
+* ``peers``: values adjusted to, or compared with, fleets of a similar size. The fit step uses
+  training rows only.
 
-Sources: GAO-14-114 (crash history, size and violation rates), FMCSA's Safety Measurement System
-methodology (time and severity weights) and Buhlmann-Straub credibility from actuarial practice.
+Sources: GAO-14-114 (crash history, size and violation rates), the FMCSA Safety Measurement System
+method (time and severity weights) and Buhlmann-Straub credibility from actuarial practice.
 """
 
 from __future__ import annotations
@@ -29,26 +30,32 @@ class FeatureSpec:
     meaning: str
 
 
-# Which inspection count each safety category is measured against.
-BASICS = {
-    "unsafe_driv": "insp_total",
-    "hos_driv": "driver_insp_total",
-    "driv_fit": "driver_insp_total",
-    "contr_subst": "driver_insp_total",
-    "veh_maint": "vehicle_insp_total",
+# Each safety category, and the inspection count that is its denominator.
+SAFETY_CATEGORIES = {
+    "unsafe_driving": "inspection_count",
+    "driving_hours": "driver_inspection_count",
+    "driver_fitness": "driver_inspection_count",
+    "drugs_alcohol": "driver_inspection_count",
+    "vehicle_maintenance": "vehicle_inspection_count",
+}
+# What each safety category includes.
+CATEGORY_TOPICS = {
+    "unsafe_driving": "unsafe driving",
+    "driving_hours": "hours of service",
+    "driver_fitness": "driver fitness",
+    "drugs_alcohol": "drugs or alcohol",
+    "vehicle_maintenance": "vehicle maintenance",
+}
+CATEGORY_EXAMPLES = {
+    "unsafe_driving": "high speed or telephone use",
+    "driving_hours": "too many hours or incorrect logbooks",
+    "driver_fitness": "license or medical certificate problems",
+    "drugs_alcohol": "possession or use",
+    "vehicle_maintenance": "brakes, lights, tires or load",
 }
 SHRINK_INSPECTIONS = 10.0
 HISTORY_YEARS = 5
-MAX_MILES_PER_UNIT = 500_000
-
-# What each safety category covers, in plain words.
-BASIC_TOPICS = {
-    "unsafe_driv": "unsafe driving, such as speeding or phone use",
-    "hos_driv": "hours of service: driving too long or faulty logbooks",
-    "driv_fit": "driver fitness: licence and medical certificate problems",
-    "contr_subst": "drugs or alcohol",
-    "veh_maint": "vehicle maintenance: brakes, lights, tyres and load",
-}
+MAX_MILES_PER_VEHICLE = 500_000
 
 
 def _rate(name: str, formula: str, meaning: str) -> FeatureSpec:
@@ -65,132 +72,155 @@ def _peer(name: str, formula: str, meaning: str) -> FeatureSpec:
 
 SPECS: tuple[FeatureSpec, ...] = (
     _rate(
-        "miles_per_unit",
-        "mileage / power_units; empty if not reported or over 500,000",
-        "Miles driven per truck: how hard each vehicle works.",
-    ),
-    _rate("mileage_missing", "1 if no mileage is reported", "The carrier left mileage blank."),
-    _rate(
-        "drivers_per_unit",
-        "drivers / power_units",
-        "Drivers per truck: whether vehicles are shared between drivers.",
+        "annual_miles_per_vehicle",
+        "annual_miles / vehicle_count. Empty if there is no value or it is more than 500,000",
+        "The miles that each vehicle moves in one year.",
     ),
     _rate(
-        "inspections_per_unit",
-        "insp_total / power_units",
-        "How often each truck is inspected. Partly reflects how much it is on the road.",
+        "is_mileage_missing",
+        "1 if there is no mileage value",
+        "The carrier did not give its mileage.",
     ),
     _rate(
-        "driver_oos_rate",
-        "driver_oos_insp_total / driver_insp_total",
-        "Share of driver inspections that took the driver off the road.",
+        "drivers_per_vehicle",
+        "driver_count / vehicle_count",
+        "A high value shows that drivers share vehicles.",
     ),
     _rate(
-        "vehicle_oos_rate",
-        "vehicle_oos_insp_total / vehicle_insp_total",
-        "Share of vehicle inspections that took the vehicle off the road.",
+        "inspections_per_vehicle",
+        "inspection_count / vehicle_count",
+        "Inspections for each vehicle. A vehicle that is on the road more gets more inspections.",
+    ),
+    _rate(
+        "driver_out_of_service_rate",
+        "driver_out_of_service_inspection_count / driver_inspection_count",
+        "The fraction of driver inspections that put the driver out of service.",
+    ),
+    _rate(
+        "vehicle_out_of_service_rate",
+        "vehicle_out_of_service_inspection_count / vehicle_inspection_count",
+        "The fraction of vehicle inspections that put the vehicle out of service.",
     ),
     *[
         _rate(
-            f"{b}_rate",
-            f"{b}_insp_w_viol / {den}",
-            f"Share of inspections that found a violation: {BASIC_TOPICS[b]}.",
+            f"{category}_violation_rate",
+            f"{category}_violation_inspection_count / {denominator}",
+            f"The fraction of inspections that found a violation of {CATEGORY_TOPICS[category]} "
+            "rules.",
         )
-        for b, den in BASICS.items()
+        for category, denominator in SAFETY_CATEGORIES.items()
     ],
     _rate(
-        "unsafe_driv_per_unit",
-        "unsafe_driv_insp_w_viol / power_units",
-        "Unsafe-driving findings relative to fleet size.",
+        "unsafe_driving_violation_inspections_per_vehicle",
+        "unsafe_driving_violation_inspection_count / vehicle_count",
+        "Inspections with an unsafe driving violation, for each vehicle.",
     ),
     _rate(
-        "basics_violated",
-        "number of the 5 categories with a violation",
-        "How widespread the problems are.",
+        "violated_category_count",
+        "number of the 5 safety categories with a violation",
+        "A high value shows that the problems are in many areas.",
     ),
     _rate(
-        "acute_flags",
-        "sum of the 5 *_ac flags",
-        "Serious findings from an investigation in the previous 12 months.",
+        "serious_violation_category_count",
+        "sum of the 5 has_serious_..._violation features",
+        "Categories where an investigation in the last 12 months found a serious violation.",
     ),
     _rate(
-        "new_carrier",
-        "1 if years_registered < 1.5",
-        "A young operator with little history.",
+        "is_new_carrier",
+        "1 if registration_age_years < 1.5",
+        "The carrier is new and has a short record.",
     ),
     _rate(
-        "stale_census",
-        "1 if days_since_update > 730 or missing",
-        "Registration form not updated within two years, so its details may be out of date.",
+        "is_registration_form_old",
+        "1 if days_since_form_update > 730 or empty",
+        "The registration form is more than two years old. Its data can be incorrect.",
     ),
     _history(
-        "crashes_0_6m",
-        "recordable crashes 0-6 months before the snapshot",
+        "crashes_0_to_6_months_ago",
+        "recordable crashes 0 to 6 months before the snapshot",
         "Very recent crashes.",
     ),
-    _history("crashes_6_12m", "recordable crashes 6-12 months before", "Crashes within the year."),
     _history(
-        "crashes_12_24m", "recordable crashes 12-24 months before", "Crashes in the year before."
+        "crashes_6_to_12_months_ago",
+        "recordable crashes 6 to 12 months before the snapshot",
+        "Other crashes in the last year.",
     ),
     _history(
-        "crashes_24_60m",
-        "recordable crashes 24-60 months before",
-        "The longer record: is this a lasting pattern?",
+        "crashes_12_to_24_months_ago",
+        "recordable crashes 12 to 24 months before the snapshot",
+        "Crashes in the year before the last year.",
     ),
     _history(
-        "days_since_crash",
-        "days since the last crash, capped at 5 years",
-        "How long the carrier has gone without a crash.",
-    ),
-    _history("fatal_crashes_24m", "crashes with a fatality, 24 months", "The most severe crashes."),
-    _history(
-        "injury_crashes_24m", "crashes with an injury, 24 months", "Crashes that hurt someone."
+        "crashes_24_to_60_months_ago",
+        "recordable crashes 24 to 60 months before the snapshot",
+        "Older crashes. They show if the problem continues for a long time.",
     ),
     _history(
-        "weighted_crashes",
-        "sum of time weight x severity, 24 months. Time: 3 (0-6m), 2 (6-12m), 1 (12-24m). "
-        "Severity: 1 tow-away, 2 injury or fatality, +1 hazardous material released",
-        "One score in which recent and severe crashes count for more.",
+        "days_since_last_crash",
+        "days since the last crash, with a maximum of 5 years",
+        "The time without a crash.",
     ),
     _history(
-        "crashes_per_unit", "24-month crashes / power_units", "Crashes relative to fleet size."
+        "fatal_crashes_last_24_months",
+        "crashes with a death, 24 months",
+        "Crashes that caused a death.",
     ),
     _history(
-        "weighted_per_unit",
-        "weighted_crashes / power_units",
-        "Weighted crashes relative to fleet size.",
+        "injury_crashes_last_24_months",
+        "crashes with an injury, 24 months",
+        "Crashes that caused an injury.",
+    ),
+    _history(
+        "weighted_crash_score",
+        "sum of (time weight x severity), 24 months. Time weight: 3 (0 to 6 months), 2 (6 to 12), "
+        "1 (12 to 24). Severity: 1 for a tow-away, 2 for an injury or a death, plus 1 if "
+        "hazardous material was released",
+        "One score. Recent crashes and severe crashes have more weight.",
+    ),
+    _history(
+        "crashes_per_vehicle_last_24_months",
+        "crashes in 24 months / vehicle_count",
+        "Crashes compared with the fleet size.",
+    ),
+    _history(
+        "weighted_crash_score_per_vehicle",
+        "weighted_crash_score / vehicle_count",
+        "The weighted score compared with the fleet size.",
     ),
     _peer(
-        "credibility_rate",
-        "(crashes_24m + k x peer_rate) / (unit_years + k), unit_years = 2 x power_units",
-        "Crashes per truck per year, pulled toward similar-sized carriers when data is thin.",
+        "adjusted_crash_rate_per_vehicle",
+        "(crashes in 24 months + k x peer rate) / (vehicle years + k), "
+        "vehicle years = 2 x vehicle_count",
+        "Crashes for each vehicle in one year. With little data, the value moves toward the peer "
+        "rate.",
     ),
     _peer(
-        "expected_crashes",
-        "credibility_rate x power_units",
-        "Crashes per year the record alone would suggest.",
+        "expected_crashes_per_year",
+        "adjusted_crash_rate_per_vehicle x vehicle_count",
+        "The crashes in one year that the record predicts.",
     ),
     _peer(
-        "rate_vs_peers",
-        "credibility_rate / peer_rate",
-        "Above 1 is worse than carriers of a similar size.",
+        "crash_rate_ratio_to_peers",
+        "adjusted_crash_rate_per_vehicle / peer rate",
+        "A value of more than 1 is worse than fleets of a similar size.",
     ),
     *[
         _peer(
-            f"{b}_shrunk",
-            f"({b}_insp_w_viol + 10 x peer rate) / ({den} + 10)",
-            f"{b}_rate made steadier for carriers with few inspections.",
+            f"{category}_adjusted_violation_rate",
+            f"({category}_violation_inspection_count + 10 x peer rate) / ({denominator} + 10)",
+            f"{category}_violation_rate, made more stable for carriers with few inspections.",
         )
-        for b, den in BASICS.items()
+        for category, denominator in SAFETY_CATEGORIES.items()
     ],
     *[
         _peer(
-            f"{b}_percentile",
-            f"share of similar-sized fleets with {b}_measure at or below this carrier's",
-            f"Rank among peers on {BASIC_TOPICS[b].split(':')[0]}. Higher is worse, but ties at "
-            "zero are common, so a clean carrier can already score high.",
+            f"{category}_peer_percentile",
+            f"fraction of similar fleets with {category}_severity_score less than or equal to "
+            "this value",
+            f"The position among similar fleets for {CATEGORY_TOPICS[category]}. Higher is worse. "
+            "Many carriers have zero, so a carrier with no violation can get a high value.",
         )
-        for b in BASICS
+        for category in SAFETY_CATEGORIES
     ],
 )
 
@@ -204,30 +234,49 @@ def _ratio(top: pd.Series, bottom: pd.Series) -> pd.Series:
 
 
 def rate_features(X: pd.DataFrame) -> pd.DataFrame:
-    units = X["power_units"].clip(lower=1)
-    mileage = X["mileage"].where(X["mileage"] > 0)
+    vehicles = X["vehicle_count"].clip(lower=1)
+    miles = X["annual_miles"].where(X["annual_miles"] > 0)
     out = {
-        "miles_per_unit": (mileage / units).where(mileage / units <= MAX_MILES_PER_UNIT),
-        "mileage_missing": mileage.isna().astype(float),
-        "drivers_per_unit": X["drivers"] / units,
-        "inspections_per_unit": X["insp_total"] / units,
-        "driver_oos_rate": _ratio(X["driver_oos_insp_total"], X["driver_insp_total"]).fillna(0),
-        "vehicle_oos_rate": _ratio(X["vehicle_oos_insp_total"], X["vehicle_insp_total"]).fillna(0),
+        "annual_miles_per_vehicle": (miles / vehicles).where(
+            miles / vehicles <= MAX_MILES_PER_VEHICLE
+        ),
+        "is_mileage_missing": miles.isna().astype(float),
+        "drivers_per_vehicle": X["driver_count"] / vehicles,
+        "inspections_per_vehicle": X["inspection_count"] / vehicles,
+        "driver_out_of_service_rate": _ratio(
+            X["driver_out_of_service_inspection_count"], X["driver_inspection_count"]
+        ).fillna(0),
+        "vehicle_out_of_service_rate": _ratio(
+            X["vehicle_out_of_service_inspection_count"], X["vehicle_inspection_count"]
+        ).fillna(0),
     }
-    for basic, denominator in BASICS.items():
-        out[f"{basic}_rate"] = _ratio(X[f"{basic}_insp_w_viol"], X[denominator]).fillna(0)
-    out["unsafe_driv_per_unit"] = X["unsafe_driv_insp_w_viol"] / units
-    out["basics_violated"] = sum((X[f"{b}_insp_w_viol"] > 0).astype(float) for b in BASICS)
-    out["acute_flags"] = sum(X[f"{b}_ac"] for b in BASICS)
-    out["new_carrier"] = (X["years_registered"] < 1.5).astype(float)
-    out["stale_census"] = (~(X["days_since_update"] <= 730)).astype(float)
+    for category, denominator in SAFETY_CATEGORIES.items():
+        out[f"{category}_violation_rate"] = _ratio(
+            X[f"{category}_violation_inspection_count"], X[denominator]
+        ).fillna(0)
+    out["unsafe_driving_violation_inspections_per_vehicle"] = (
+        X["unsafe_driving_violation_inspection_count"] / vehicles
+    )
+    out["violated_category_count"] = sum(
+        (X[f"{c}_violation_inspection_count"] > 0).astype(float) for c in SAFETY_CATEGORIES
+    )
+    out["serious_violation_category_count"] = sum(
+        X[f"has_serious_{c}_violation"] for c in SAFETY_CATEGORIES
+    )
+    out["is_new_carrier"] = (X["registration_age_years"] < 1.5).astype(float)
+    out["is_registration_form_old"] = (~(X["days_since_form_update"] <= 730)).astype(float)
     return pd.DataFrame(out, index=X.index)[names("rates")]
 
 
-def history_features(records: pd.DataFrame, as_of: dt.date, power_units: pd.Series) -> pd.DataFrame:
-    """Summarise crash records (one row per carrier and report) known on the snapshot date."""
-    index = power_units.index
-    units = power_units.clip(lower=1)
+def history_features(
+    records: pd.DataFrame, as_of: dt.date, vehicle_count: pd.Series
+) -> pd.DataFrame:
+    """Summarize the crash records that were on file on the snapshot date.
+
+    ``records`` has one row for each carrier and crash report.
+    """
+    index = vehicle_count.index
+    vehicles = vehicle_count.clip(lower=1)
     r = records[records["dot_number"].isin(index)].copy()
     age = (pd.Timestamp(as_of) - r["date"]).dt.days
     r = r[(age >= 0) & (age <= 365 * HISTORY_YEARS + 1)]
@@ -237,40 +286,47 @@ def history_features(records: pd.DataFrame, as_of: dt.date, power_units: pd.Seri
     severe = (r["fatalities"] > 0) | (r["injuries"] > 0)
     severity = np.where(severe, 2, 1) + r["hazmat"].astype(int)
     r = r.assign(
-        crashes_0_6m=(age <= 182).astype(float),
-        crashes_6_12m=((age > 182) & (age <= 365)).astype(float),
-        crashes_12_24m=((age > 365) & (age <= 730)).astype(float),
-        crashes_24_60m=(age > 730).astype(float),
-        fatal_crashes_24m=(recent & (r["fatalities"] > 0)).astype(float),
-        injury_crashes_24m=(recent & (r["injuries"] > 0)).astype(float),
-        weighted_crashes=(time_weight * severity).astype(float),
+        crashes_0_to_6_months_ago=(age <= 182).astype(float),
+        crashes_6_to_12_months_ago=((age > 182) & (age <= 365)).astype(float),
+        crashes_12_to_24_months_ago=((age > 365) & (age <= 730)).astype(float),
+        crashes_24_to_60_months_ago=(age > 730).astype(float),
+        fatal_crashes_last_24_months=(recent & (r["fatalities"] > 0)).astype(float),
+        injury_crashes_last_24_months=(recent & (r["injuries"] > 0)).astype(float),
+        weighted_crash_score=(time_weight * severity).astype(float),
         age=age,
     )
     summed = [
-        "crashes_0_6m",
-        "crashes_6_12m",
-        "crashes_12_24m",
-        "crashes_24_60m",
-        "fatal_crashes_24m",
-        "injury_crashes_24m",
-        "weighted_crashes",
+        "crashes_0_to_6_months_ago",
+        "crashes_6_to_12_months_ago",
+        "crashes_12_to_24_months_ago",
+        "crashes_24_to_60_months_ago",
+        "fatal_crashes_last_24_months",
+        "injury_crashes_last_24_months",
+        "weighted_crash_score",
     ]
     grouped = r.groupby("dot_number")
     out = grouped[summed].sum().reindex(index).fillna(0)
-    out["days_since_crash"] = grouped["age"].min().reindex(index).fillna(365 * HISTORY_YEARS)
-    last_24m = out["crashes_0_6m"] + out["crashes_6_12m"] + out["crashes_12_24m"]
-    out["crashes_per_unit"] = last_24m / units
-    out["weighted_per_unit"] = out["weighted_crashes"] / units
+    out["days_since_last_crash"] = grouped["age"].min().reindex(index).fillna(365 * HISTORY_YEARS)
+    out["crashes_per_vehicle_last_24_months"] = _last_24_months(out) / vehicles
+    out["weighted_crash_score_per_vehicle"] = out["weighted_crash_score"] / vehicles
     return out[names("history")]
 
 
-def _bands(power_units: pd.Series) -> np.ndarray:
+def _last_24_months(X: pd.DataFrame) -> pd.Series:
+    return (
+        X["crashes_0_to_6_months_ago"]
+        + X["crashes_6_to_12_months_ago"]
+        + X["crashes_12_to_24_months_ago"]
+    )
+
+
+def _bands(vehicle_count: pd.Series) -> np.ndarray:
     lows = np.array([low for low, _ in FLEET_BANDS])
-    return np.searchsorted(lows, power_units.to_numpy(), side="right") - 1
+    return np.searchsorted(lows, vehicle_count.to_numpy(), side="right") - 1
 
 
 def buhlmann_straub(claims: np.ndarray, exposure: np.ndarray) -> tuple[float, float]:
-    """Return (collective rate, k). k is infinite when carriers show no real spread."""
+    """Return (collective rate, k). k is infinite if the carriers show no real spread."""
     total = exposure.sum()
     mean = claims.sum() / total
     rate = claims / exposure
@@ -281,10 +337,10 @@ def buhlmann_straub(claims: np.ndarray, exposure: np.ndarray) -> tuple[float, fl
 
 
 class PeerFeatures:
-    """Credibility and peer-relative features. ``fit`` sees training rows only and no labels."""
+    """Features compared with peers. ``fit`` reads training rows only and reads no labels."""
 
     def fit(self, X: pd.DataFrame) -> PeerFeatures:
-        band = _bands(X["power_units"])
+        band = _bands(X["vehicle_count"])
         self.bands_: dict[int, dict] = {}
         for b in range(len(FLEET_BANDS)):
             rows = X[band == b]
@@ -293,23 +349,25 @@ class PeerFeatures:
             claims, exposure = self._claims(rows)
             mean, k = buhlmann_straub(claims, exposure)
             stats = {"rate": mean, "k": k}
-            for basic, denominator in BASICS.items():
-                stats[f"{basic}_prior"] = float(
-                    rows[f"{basic}_insp_w_viol"].sum() / max(rows[denominator].sum(), 1)
+            for category, denominator in SAFETY_CATEGORIES.items():
+                stats[f"{category}_prior"] = float(
+                    rows[f"{category}_violation_inspection_count"].sum()
+                    / max(rows[denominator].sum(), 1)
                 )
-                stats[f"{basic}_sorted"] = np.sort(rows[f"{basic}_measure"].fillna(0).to_numpy())
+                stats[f"{category}_sorted"] = np.sort(
+                    rows[f"{category}_severity_score"].fillna(0).to_numpy()
+                )
             self.bands_[b] = stats
         return self
 
     @staticmethod
     def _claims(X: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
-        claims = X[["crashes_0_6m", "crashes_6_12m", "crashes_12_24m"]].sum(axis=1)
-        exposure = 2.0 * X["power_units"].clip(lower=1)
-        return claims.to_numpy(float), exposure.to_numpy(float)
+        exposure = 2.0 * X["vehicle_count"].clip(lower=1)
+        return _last_24_months(X).to_numpy(float), exposure.to_numpy(float)
 
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
         out = pd.DataFrame(0.0, index=X.index, columns=names("peers"))
-        band = _bands(X["power_units"])
+        band = _bands(X["vehicle_count"])
         claims, exposure = self._claims(X)
         for b, stats in self.bands_.items():
             mask = band == b
@@ -321,16 +379,17 @@ class PeerFeatures:
                 if np.isinf(k)
                 else (claims[mask] + k * mean) / (exposure[mask] + k)
             )
-            out.loc[mask, "credibility_rate"] = rate
-            out.loc[mask, "expected_crashes"] = rate * rows["power_units"].clip(lower=1)
-            out.loc[mask, "rate_vs_peers"] = rate / mean if mean > 0 else 1.0
-            for basic, denominator in BASICS.items():
-                out.loc[mask, f"{basic}_shrunk"] = (
-                    rows[f"{basic}_insp_w_viol"] + SHRINK_INSPECTIONS * stats[f"{basic}_prior"]
+            out.loc[mask, "adjusted_crash_rate_per_vehicle"] = rate
+            out.loc[mask, "expected_crashes_per_year"] = rate * rows["vehicle_count"].clip(lower=1)
+            out.loc[mask, "crash_rate_ratio_to_peers"] = rate / mean if mean > 0 else 1.0
+            for category, denominator in SAFETY_CATEGORIES.items():
+                out.loc[mask, f"{category}_adjusted_violation_rate"] = (
+                    rows[f"{category}_violation_inspection_count"]
+                    + SHRINK_INSPECTIONS * stats[f"{category}_prior"]
                 ) / (rows[denominator] + SHRINK_INSPECTIONS)
-                ranked = stats[f"{basic}_sorted"]
-                out.loc[mask, f"{basic}_percentile"] = np.searchsorted(
-                    ranked, rows[f"{basic}_measure"].fillna(0), side="right"
+                ranked = stats[f"{category}_sorted"]
+                out.loc[mask, f"{category}_peer_percentile"] = np.searchsorted(
+                    ranked, rows[f"{category}_severity_score"].fillna(0), side="right"
                 ) / len(ranked)
         return out
 
@@ -347,7 +406,7 @@ FEATURE_SETS = {
 def apply(
     feature_set: str, X_fit: pd.DataFrame, X_test: pd.DataFrame, base: list[str]
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Select the columns of a feature set, fitting peer statistics on ``X_fit`` only."""
+    """Select the columns of a feature set. The peer statistics come from ``X_fit`` only."""
     blocks = FEATURE_SETS[feature_set]
     columns = list(base)
     for block in blocks:

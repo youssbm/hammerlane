@@ -2,20 +2,27 @@
 
 ## Supported versions
 
-Fixes go into the latest `0.1.x` release. The project is before 1.0 and things may change.
+We correct problems only in the latest release. The project is before version 1.0, and it can change.
 
-## Reporting a vulnerability
+## How to report a problem
 
-Please do not put the details of a security problem in a public issue. If the repository's
-**Security** tab offers "Report a vulnerability", use it. If it does not, open an issue that says only
-that you have a security matter to discuss, and a private channel will be arranged.
+Do not put the details of a security problem in a public issue.
 
-Include the affected version or commit, steps to reproduce and the impact.
+1. Open the **Security** tab of the repository.
+2. If it shows "Report a vulnerability", use it.
+3. If it does not, open an issue that says only that you have a security matter. We will then arrange
+   a private channel.
 
-## What matters here
+Include this information:
 
-- Personal data: the census files in `data/raw/` contain contact details published by FMCSA. Report
-  any place where they are copied elsewhere in the project.
-- Loading downloaded archives and model files. LimiX checkpoints are not bundled; check the SHA-256
-  in the [LimiX guide](docs/limix.md) before using one.
-- Credentials or tokens appearing in the repository.
+- the version or commit
+- the steps to cause the problem
+- the effect.
+
+## Important areas
+
+- **Personal data.** The census files in `data/raw/` contain contact details that FMCSA published.
+  Report each other location in the project that has a copy of them.
+- **Downloaded files.** The code loads archives and model files. The repository does not include LimiX
+  checkpoints. Before you use one, check its SHA-256 against the [LimiX guide](docs/limix.md).
+- **Credentials.** Report each password or token that you find in the repository.

@@ -1,14 +1,14 @@
-"""Run every model and feature set on the same test carriers.
+"""Test all models and feature sets on the same test carriers.
 
-Two training budgets are reported:
+There are two training budgets:
 
-* ``same_context`` gives each model exactly the rows the foundation model gets as context.
-* ``all_rows`` gives the classic models every training row, which is how they would be used.
+* ``same_context`` gives each model the same rows that the foundation model gets as context.
+* ``all_rows`` gives the classic models all the training rows. This is their usual use.
 
-With a single snapshot the split is random. With ``test_month`` the models train on one snapshot and
-predict a later one, which is the real underwriting question.
+With one snapshot, the split is random. With a test snapshot, the models learn from one snapshot and
+predict a later one. This is the real underwriting question.
 
-Results and predictions are written after every model, so a stopped run can be resumed.
+The code writes the results and predictions after each model. Thus you can continue a stopped run.
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ CONTEXT_ONLY = {"limix"}
 
 
 def _sample(X, y, rows: int | None, seed: int):
-    """Stratified subsample of at most ``rows`` rows."""
+    """A random sample of a maximum of ``rows`` rows, with the same label ratio."""
     if rows is None or rows >= len(y):
         return X, y
     X_small, _, y_small, _ = train_test_split(X, y, train_size=rows, stratify=y, random_state=seed)
@@ -39,7 +39,7 @@ def _sample(X, y, rows: int | None, seed: int):
 
 
 def split(train: Dataset, test: Dataset | None, test_rows: int, seed: int):
-    """Return (X_train, y_train, X_test, y_test)."""
+    """Give (X_train, y_train, X_test, y_test)."""
     if test is None:
         size = min(test_rows, len(train.y) // 2)
         X_train, X_test, y_train, y_test = train_test_split(
@@ -48,22 +48,22 @@ def split(train: Dataset, test: Dataset | None, test_rows: int, seed: int):
         return X_train, y_train, X_test, y_test
     if train.label_end >= test.as_of:
         raise ValueError(
-            f"Training labels run to {train.label_end}, past the test snapshot {test.as_of}. "
-            "Pick snapshots at least 13 months apart."
+            f"The training labels end on {train.label_end}, after the test date {test.as_of}. "
+            "Use snapshots that are 13 months or more apart."
         )
     X_test, y_test = _sample(test.X, test.y, test_rows, seed)
     return train.X, train.y, X_test, y_test
 
 
 def _plan(models, feature_sets, context_feature_sets, repeats):
-    """Classic models first, then the slow context-only models, seed by seed."""
+    """Put the classic models first, then the slow context-only models."""
     classic = [m for m in models if m not in CONTEXT_ONLY]
     slow = [m for m in models if m in CONTEXT_ONLY]
     for group, sets in ((classic, feature_sets), (slow, context_feature_sets)):
         for seed in range(repeats):
             for feature_set in sets:
                 for name in group:
-                    # Fleet size alone does not change with the feature set.
+                    # The fleet size model is the same for all feature sets.
                     if name == "size_only" and feature_set != sets[0]:
                         continue
                     yield seed, feature_set, name
@@ -81,7 +81,7 @@ def run(
     out_dir: Path | None = None,
     resume: bool = False,
 ) -> pd.DataFrame:
-    """One row per feature set, model, budget and repeat."""
+    """Give one row for each feature set, model, budget and repeat."""
     unknown = set(models) - set(REGISTRY)
     if unknown:
         raise ValueError(f"Unknown models: {', '.join(sorted(unknown))}")
@@ -100,7 +100,7 @@ def run(
         path, config_path = out_dir / "results.csv", out_dir / "config.json"
         if resume and path.exists():
             if json.loads(config_path.read_text()) != config:
-                raise ValueError("Cannot resume: the saved run used a different configuration.")
+                raise ValueError("Cannot continue: the saved run has a different configuration.")
             records = pd.read_csv(path).to_dict("records")
             done = {(r["seed"], r["features"], r["model"], r["budget"]) for r in records}
         config_path.write_text(json.dumps(config))
@@ -120,7 +120,7 @@ def run(
                 continue
             fit_view, test_view = engineering.apply(feature_set, X_fit, X_test, train.base_columns)
             if name == "size_only":
-                fit_view, test_view = X_fit[["power_units"]], X_test[["power_units"]]
+                fit_view, test_view = X_fit[["vehicle_count"]], X_test[["vehicle_count"]]
             started = time.perf_counter()
             p = REGISTRY[name](seed).fit(fit_view, y_fit).predict_pd(test_view)
             seconds = time.perf_counter() - started
@@ -134,7 +134,7 @@ def run(
                     "train_rows": len(y_fit),
                     "test_rows": len(y_test),
                     "base_rate": float(np.mean(y_test)),
-                    **evaluate(y_test, p, X_test["power_units"]),
+                    **evaluate(y_test, p, X_test["vehicle_count"]),
                     "seconds": seconds,
                 }
             )
@@ -149,7 +149,7 @@ def run(
                     out_dir / "predictions" / f"{seed}_{feature_set}_{name}_{budget}.npz",
                     p=np.asarray(p, dtype=np.float32),
                     y=np.asarray(y_test, dtype=np.int8),
-                    fleet=X_test["power_units"].to_numpy(np.float32),
+                    fleet=X_test["vehicle_count"].to_numpy(np.float32),
                 )
                 pd.DataFrame(records).to_csv(out_dir / "results.csv", index=False)
     return pd.DataFrame(records)
@@ -158,10 +158,10 @@ def run(
 def paired_difference(
     out_dir: Path, first: str, second: str, repeats: int, draws: int = 500
 ) -> dict[str, tuple[float, float, float]]:
-    """Bootstrap ``first`` minus ``second`` on the same test carriers, averaged over seeds.
+    """Bootstrap ``first`` minus ``second`` on the same test carriers. Use the mean of all seeds.
 
-    Keys name a run as ``features_model_budget``. Returns (estimate, low, high) with a 95% interval
-    that reflects which carriers were tested, not which rows were used for training.
+    A key is ``features_model_budget``. The result is (estimate, low, high) with a 95% interval. The
+    interval shows the effect of the test carriers, not of the training rows.
     """
     pairs = []
     for seed in range(repeats):
@@ -192,7 +192,7 @@ def paired_difference(
 
 
 def write_comparisons(out_dir: Path, repeats: int) -> None:
-    """Paired intervals for two questions: does LimiX win, and do the new features help?"""
+    """Paired intervals for two questions. Is LimiX better? Do the new features help?"""
     pairs = [
         (f"{features}_limix_same_context", f"{features}_{rival}_{budget}")
         for features in ("base", "all")
@@ -204,9 +204,9 @@ def write_comparisons(out_dir: Path, repeats: int) -> None:
         for model in ("limix", "lightgbm", "xgboost", "logistic")
     ]
     lines = [
-        "# Paired differences (first minus second), 95% bootstrap intervals",
+        "# Paired differences (first minus second) with 95% bootstrap intervals",
         "",
-        "Runs are named features_model_budget.",
+        "The name of a run is features_model_budget.",
         "",
         "| first | second | roc_auc | within_band_auc |",
         "|---|---|---|---|",
@@ -219,7 +219,7 @@ def write_comparisons(out_dir: Path, repeats: int) -> None:
     (out_dir / "comparisons.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def summarise(results: pd.DataFrame) -> pd.DataFrame:
+def summarize(results: pd.DataFrame) -> pd.DataFrame:
     return (
         results.drop(columns="seed")
         .groupby(["features", "model", "budget"], sort=False)
@@ -232,7 +232,7 @@ def summarise(results: pd.DataFrame) -> pd.DataFrame:
 def save(results: pd.DataFrame, out_dir: Path, header: str) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     results.to_csv(out_dir / "results.csv", index=False)
-    summary = summarise(results)
+    summary = summarize(results)
     summary.to_csv(out_dir / "summary.csv", index=False)
     columns = [
         "budget",

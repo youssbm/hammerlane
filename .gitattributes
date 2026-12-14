@@ -1,9 +1,9 @@
-# Store text files with LF line endings in the repository, whatever the local platform.
+# The repository keeps text files with LF line endings on all platforms.
 * text=auto eol=lf
 *.gif binary
 *.gz binary
 *.npz binary
 *.png binary
 *.zip binary
-# Keep the fetched crash files byte for byte.
+# Keep the downloaded crash files byte for byte.
 data/raw/*.csv -text

@@ -1,6 +1,6 @@
-# Paired differences (first minus second), 95% bootstrap intervals
+# Paired differences (first minus second) with 95% bootstrap intervals
 
-Runs are named features_model_budget.
+The name of a run is features_model_budget.
 
 | first | second | roc_auc | within_band_auc |
 |---|---|---|---|

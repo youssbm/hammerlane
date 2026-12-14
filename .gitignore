@@ -7,7 +7,7 @@ dist/
 .pytest_cache/
 .ruff_cache/
 
-# Only the source files of the two published snapshots are tracked in data/raw
+# Git tracks only the source files of the two published snapshots in data/raw
 data/raw/*
 *.zip
 *.part
@@ -23,11 +23,11 @@ data/raw/*
 !data/raw/crashes_20201029_20211029_digit7_known20211029.csv
 !data/raw/crashes_20211101_20221031_digit7.csv
 
-# Model weights and third-party code
+# Model weights and code from other projects
 *.ckpt
 /models/
 /LimiX/
 .env
 
-# Your own runs
+# Your runs
 runs/

@@ -1,4 +1,4 @@
-"""Build the point-in-time modelling table: one row per inspected carrier per snapshot."""
+"""Make the feature table: one row for each inspected carrier and snapshot."""
 
 from __future__ import annotations
 
@@ -9,9 +9,37 @@ from pathlib import Path
 import pandas as pd
 
 from hammerlane import data, engineering, included
-from hammerlane.engineering import BASIC_TOPICS, FeatureSpec
+from hammerlane.engineering import CATEGORY_EXAMPLES, CATEGORY_TOPICS, FeatureSpec
 
-SIZE_FEATURES = ["power_units"]
+SIZE_FEATURES = ["vehicle_count"]
+LABEL = "crash_in_next_12_months"
+
+# The prefix of each safety category in the FMCSA safety file.
+SOURCE_PREFIXES = {
+    "unsafe_driving": "UNSAFE_DRIV",
+    "driving_hours": "HOS_DRIV",
+    "driver_fitness": "DRIV_FIT",
+    "drugs_alcohol": "CONTR_SUBST",
+    "vehicle_maintenance": "VEH_MAINT",
+}
+# Column of the safety file -> feature name.
+SAFETY_COLUMNS = {
+    "INSP_TOTAL": "inspection_count",
+    "DRIVER_INSP_TOTAL": "driver_inspection_count",
+    "DRIVER_OOS_INSP_TOTAL": "driver_out_of_service_inspection_count",
+    "VEHICLE_INSP_TOTAL": "vehicle_inspection_count",
+    "VEHICLE_OOS_INSP_TOTAL": "vehicle_out_of_service_inspection_count",
+    **{
+        f"{prefix}_{suffix}": name.format(category)
+        for category, prefix in SOURCE_PREFIXES.items()
+        for suffix, name in (
+            ("INSP_W_VIOL", "{}_violation_inspection_count"),
+            ("MEASURE", "{}_severity_score"),
+            ("AC", "has_serious_{}_violation"),
+        )
+    },
+}
+_SOURCE_OF = {feature: column for column, feature in SAFETY_COLUMNS.items()}
 
 
 def _census(name: str, formula: str, meaning: str) -> FeatureSpec:
@@ -19,52 +47,69 @@ def _census(name: str, formula: str, meaning: str) -> FeatureSpec:
 
 
 def _safety(name: str, meaning: str) -> FeatureSpec:
-    return FeatureSpec(name, "safety", f"safety file `{name.upper()}`", meaning)
+    return FeatureSpec(name, "safety", f"safety file `{_SOURCE_OF[name]}`", meaning)
 
 
-# The plain feature set: fields taken from the sources with little or no change.
+# The base features. They come from the source files with few changes or no changes.
 BASE_SPECS: tuple[FeatureSpec, ...] = (
-    _census("power_units", "census `NBR_POWER_UNIT`", "Trucks and buses in the fleet."),
-    _census("drivers", "census `DRIVER_TOTAL`", "Drivers the carrier reports."),
+    _census("vehicle_count", "census `NBR_POWER_UNIT`", "The trucks and buses in the fleet."),
+    _census("driver_count", "census `DRIVER_TOTAL`", "The drivers that the carrier reports."),
     _census(
-        "mileage",
+        "annual_miles",
         "census `MCS150_MILEAGE`",
-        "Miles driven in a year, from the last registration form. May be old or blank.",
+        "Miles in one year, from the last registration form. It can be old or empty.",
     ),
-    _census("years_registered", "snapshot date - `ADD_DATE`", "Years in the federal register."),
     _census(
-        "days_since_update",
+        "registration_age_years",
+        "snapshot date - `ADD_DATE`",
+        "Years in the federal register.",
+    ),
+    _census(
+        "days_since_form_update",
         "snapshot date - `MCS150_DATE`",
-        "Days since the carrier last filed its registration form.",
+        "Days since the carrier sent its last registration form.",
     ),
-    _census("interstate", "1 if `CARRIER_OPERATION` is A", "Operates across state lines."),
-    _census("hazmat", "1 if `HM_FLAG` is Y", "Carries hazardous material at placard quantities."),
-    _census("passenger", "1 if `PC_FLAG` is Y", "Carries passengers."),
+    _census("is_interstate", "1 if `CARRIER_OPERATION` is A", "Operates across state lines."),
+    _census(
+        "carries_hazardous_materials",
+        "1 if `HM_FLAG` is Y",
+        "Carries a quantity of hazardous material that makes a warning sign mandatory.",
+    ),
+    _census("carries_passengers", "1 if `PC_FLAG` is Y", "Carries passengers."),
     FeatureSpec(
-        "prior_crashes",
+        "crashes_last_12_months",
         "crash",
-        "recordable crashes in the 365 days before the snapshot, as on file then",
-        "Last year's crash count.",
+        "recordable crashes in the 365 days before the snapshot, as on file on that date",
+        "The number of crashes in the last year.",
     ),
-    _safety("insp_total", "Roadside inspections in the previous 24 months."),
-    _safety("driver_insp_total", "Inspections that examined the driver."),
-    _safety("driver_oos_insp_total", "Driver inspections that put the driver out of service."),
-    _safety("vehicle_insp_total", "Inspections that examined the vehicle."),
-    _safety("vehicle_oos_insp_total", "Vehicle inspections that put the vehicle out of service."),
+    _safety("inspection_count", "Roadside inspections in the last 24 months."),
+    _safety("driver_inspection_count", "Inspections that examined the driver."),
+    _safety(
+        "driver_out_of_service_inspection_count",
+        "Driver inspections that put the driver out of service.",
+    ),
+    _safety("vehicle_inspection_count", "Inspections that examined the vehicle."),
+    _safety(
+        "vehicle_out_of_service_inspection_count",
+        "Vehicle inspections that put the vehicle out of service.",
+    ),
     *[
         spec
-        for basic, topic in BASIC_TOPICS.items()
+        for category, topic in CATEGORY_TOPICS.items()
         for spec in (
-            _safety(f"{basic}_insp_w_viol", f"Inspections with a violation: {topic}."),
             _safety(
-                f"{basic}_measure",
-                f"FMCSA's severity- and time-weighted measure for {topic.split(':')[0]}. "
-                "Higher is worse.",
+                f"{category}_violation_inspection_count",
+                f"Inspections with a violation of {topic} rules, such as "
+                f"{CATEGORY_EXAMPLES[category]}.",
             ),
             _safety(
-                f"{basic}_ac",
-                f"1 if an investigation in the previous 12 months found a serious breach on "
-                f"{topic.split(':')[0]}.",
+                f"{category}_severity_score",
+                f"The FMCSA score for {topic}, with weights for severity and age. Higher is worse.",
+            ),
+            _safety(
+                f"has_serious_{category}_violation",
+                f"1 if an investigation in the last 12 months found a serious violation of "
+                f"{topic} rules.",
             ),
         )
     ],
@@ -73,7 +118,7 @@ BASE_SPECS: tuple[FeatureSpec, ...] = (
 
 @dataclass
 class Dataset:
-    """Features, label and dates for one snapshot."""
+    """The features, label and dates of one snapshot."""
 
     X: pd.DataFrame
     y: pd.Series
@@ -81,7 +126,7 @@ class Dataset:
     as_of: dt.date
     label_start: dt.date
     label_end: dt.date
-    # Columns of the plain feature set. ``None`` means every column of ``X``.
+    # Columns of the base feature set. ``None`` means all columns of ``X``.
     base: list[str] | None = None
 
     @property
@@ -90,7 +135,7 @@ class Dataset:
 
     @property
     def fleet(self) -> pd.Series:
-        return self.X["power_units"]
+        return self.X["vehicle_count"]
 
 
 def _number(series: pd.Series) -> pd.Series:
@@ -109,7 +154,7 @@ def assemble(
     as_of: dt.date,
     digit: int | None,
 ) -> tuple[pd.DataFrame, pd.Series]:
-    """Join the sources. Carriers need at least one inspection and a census record."""
+    """Join the sources. A carrier must have one or more inspections and a census record."""
     scores = scores.copy()
     scores["dot"] = _number(scores.pop("DOT_NUMBER"))
     scores = scores.dropna(subset=["dot"]).astype({"dot": "int64"}).set_index("dot")
@@ -121,7 +166,7 @@ def assemble(
     scores = scores[scores["INSP_TOTAL"] > 0]
     if digit is not None:
         scores = scores[scores.index % 10 == digit]
-    scores.columns = [c.lower() for c in scores.columns]
+    scores = scores.rename(columns=SAFETY_COLUMNS)
 
     census = census.copy()
     census["dot"] = _number(census["DOT_NUMBER"])
@@ -131,39 +176,39 @@ def assemble(
 
     now = pd.Timestamp(as_of)
     added = _date(census["ADD_DATE"])
-    # Two-digit years: a registration date after the snapshot really belongs to the 1900s.
+    # The years have two digits. A date after the snapshot is from the 1900s.
     added = added.where(added <= now, added - pd.DateOffset(years=100))
 
     features = pd.DataFrame(
         {
-            "power_units": _number(census["NBR_POWER_UNIT"]),
-            "drivers": _number(census["DRIVER_TOTAL"]),
-            "mileage": _number(census["MCS150_MILEAGE"]),
-            "years_registered": (now - added).dt.days / 365.25,
-            "days_since_update": (now - _date(census["MCS150_DATE"])).dt.days,
-            "interstate": (census["CARRIER_OPERATION"].str.strip() == "A").astype(float),
-            "hazmat": (census["HM_FLAG"].str.strip() == "Y").astype(float),
-            "passenger": (census["PC_FLAG"].str.strip() == "Y").astype(float),
+            "vehicle_count": _number(census["NBR_POWER_UNIT"]),
+            "driver_count": _number(census["DRIVER_TOTAL"]),
+            "annual_miles": _number(census["MCS150_MILEAGE"]),
+            "registration_age_years": (now - added).dt.days / 365.25,
+            "days_since_form_update": (now - _date(census["MCS150_DATE"])).dt.days,
+            "is_interstate": (census["CARRIER_OPERATION"].str.strip() == "A").astype(float),
+            "carries_hazardous_materials": (census["HM_FLAG"].str.strip() == "Y").astype(float),
+            "carries_passengers": (census["PC_FLAG"].str.strip() == "Y").astype(float),
         },
         index=census.index,
     )
-    features["prior_crashes"] = (
+    features["crashes_last_12_months"] = (
         prior.set_index("dot_number")["crashes"].reindex(features.index).fillna(0)
     )
     X = features.join(scores, how="inner").sort_index()
-    X["power_units"] = X["power_units"].fillna(0)
+    X["vehicle_count"] = X["vehicle_count"].fillna(0)
     y = X.index.to_series().isin(future.loc[future["crashes"] > 0, "dot_number"]).astype(int)
-    return X, y.rename("crash_next_12m")
+    return X, y.rename(LABEL)
 
 
 def load_sources(month: str, raw_dir: Path, digit: int | None = 7) -> included.Sources:
-    """Read one snapshot and its crashes from the federal files, downloading anything missing."""
+    """Read one snapshot and its crashes from the federal files. Download the missing files."""
     census_zip, scores_zip = data.download_snapshot(month, raw_dir)
     as_of = data.snapshot_date(census_zip, month)
     start, end = data.label_window(as_of)
     if end >= dt.date.today() - dt.timedelta(days=60):
         raise ValueError(
-            f"Label window for {month} ends {end}; crash records for it are still arriving."
+            f"The label window for {month} ends on {end}. Its crash records are not complete."
         )
     prior = data.fetch_crash_counts(
         as_of - dt.timedelta(days=365), as_of, raw_dir, digit, known_by=as_of
@@ -186,10 +231,10 @@ def build_dataset(
     digit: int | None = 7,
     folder: Path | None = included.BENCHMARK_DIR,
 ) -> Dataset:
-    """Build one snapshot and its labels.
+    """Make the table and labels for one snapshot.
 
-    Uses the data included in ``folder`` when it covers the request. Otherwise, or with
-    ``folder=None``, reads the federal files in ``raw_dir``, downloading anything missing.
+    Use the data in ``folder`` if it has the requested snapshot and sample. If it does not, or if
+    ``folder`` is ``None``, read the federal files in ``raw_dir`` and download the missing files.
     """
     sources = included.load(folder, month, digit) if folder else None
     if sources is None:
@@ -199,7 +244,7 @@ def build_dataset(
     )
     base = list(X.columns)
     X = X.join(engineering.rate_features(X)).join(
-        engineering.history_features(sources.records, sources.as_of, X["power_units"])
+        engineering.history_features(sources.records, sources.as_of, X["vehicle_count"])
     )
     start, end = data.label_window(sources.as_of)
     return Dataset(

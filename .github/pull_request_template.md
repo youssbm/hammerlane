@@ -1,9 +1,10 @@
-## What this changes
+## Changes
 
 ## Checks
 
 - [ ] `python -m ruff check hammerlane tests scripts examples`
 - [ ] `python -m pytest -q`
-- [ ] Features use only what was known on the snapshot date
-- [ ] Any new result states the snapshot, split, training rows, repeats and device
-- [ ] No new files in `data/raw/`, and no real carrier names or contacts
+- [ ] The features use only the data that was available on the snapshot date
+- [ ] Each new result gives the snapshot, split, training rows, repeats and device
+- [ ] There are no new files in `data/raw/`, and no names or contact details of real carriers
+- [ ] The text is in Simplified Technical English

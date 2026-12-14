@@ -1,8 +1,8 @@
-# Contributing
+# How to contribute
 
-Fixes, new models, new features and results on other snapshots are welcome.
+We welcome corrections, new models, new features and results for other snapshots.
 
-## Set up
+## Setup
 
 ```bash
 python -m venv .venv
@@ -18,30 +18,50 @@ python -m ruff format --check hammerlane tests scripts examples
 python -m pytest -q
 ```
 
-Tests need no download: they use made-up data and `data/benchmark/`.
+No download is necessary for the tests. They use made-up data and `data/benchmark/`.
 
 ## Rules
 
-[AGENTS.md](AGENTS.md) lists the rules that keep results honest. The short version:
+[AGENTS.md](AGENTS.md) lists the rules that keep the results honest. These are the most important
+ones:
 
-- Features may only use what was known on the snapshot date.
-- Every model is tested on the same rows, and reported with `within_band_auc` and the `size_only`
-  baseline.
-- Decide on a feature block before testing it.
-- Do not add files to `data/raw/`, and never put real carrier names, contacts or numbers in
-  tests or examples.
+- A feature can use only the data that was available on the snapshot date.
+- Test all models on the same rows.
+- Report `within_band_auc` and the `size_only` baseline for each new model.
+- Make the decision about a feature block before you test it.
+- Do not add files to `data/raw/`.
+- Never put the names, contact details or numbers of real carriers in tests or examples.
 
-## Adding a feature
+## Language and names
 
-Declare it in `engineering.SPECS` (or `features.BASE_SPECS` for a source field), compute it, then run
-`python scripts/make_feature_docs.py`. A test fails if the dictionary is out of date.
+- Write all text in ASD-STE100 Simplified Technical English. This includes documents, comments and
+  messages.
+- Use short sentences and the active voice.
+- Give each feature a name that tells the reader what the value is.
+- Use full words in names. Do not use abbreviations.
 
-## Adding a model
+## How to add a feature
 
-Add a factory to `REGISTRY` in `hammerlane/models.py` that returns an object with `fit(X, y)` and
-`predict_pd(X)`. Fix its settings in that file.
+1. Add a declaration to `engineering.SPECS`. For a source field, use `features.BASE_SPECS`.
+2. Calculate the feature.
+3. Run `python scripts/make_feature_docs.py`.
 
-## Reporting results
+A test fails if the dictionary is not up to date.
 
-State the snapshot, the split, the training rows, the number of repeats and the device. For LimiX,
-give the model name, checkpoint, code commit, config and number of ensemble pipelines.
+## How to add a model
+
+1. Add a function to `REGISTRY` in `hammerlane/models.py`. It must give an object with `fit(X, y)` and
+   `predict_pd(X)`.
+2. Put its settings in that file.
+
+## How to report results
+
+Give these items:
+
+- the snapshot and the split
+- the number of training rows
+- the number of repeats
+- the device.
+
+For LimiX, also give the model name, the checkpoint, the code commit, the config and the number of
+ensemble pipelines.

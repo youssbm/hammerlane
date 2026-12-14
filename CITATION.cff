@@ -1,11 +1,11 @@
 cff-version: 1.2.0
-message: "If you use Hammerlane, please cite it as below."
+message: "If you use Hammerlane, cite it with this data."
 type: software
 title: "Hammerlane: trucking crash risk with tabular foundation models and classic machine learning"
 authors:
   - family-names: "Ben Mahmoud"
     given-names: "Youssef"
-version: "0.3.0"
+version: "0.4.0"
 date-released: 2026-12-14
 keywords:
   - insurance underwriting

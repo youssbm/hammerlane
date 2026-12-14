@@ -1,15 +1,15 @@
 ---
 name: Bug report
-about: Something does not work or a number looks wrong
+about: Something does not operate or a number looks incorrect
 labels: bug
 ---
 
-**What happened**
+**What occurred**
 
 **What you expected**
 
-**How to reproduce** (command and snapshot)
+**How to cause the problem** (command and snapshot)
 
 **Environment** (operating system, Python version, commit)
 
-Please do not paste rows from `data/raw/`: they can contain personal data.
+Do not paste rows from `data/raw/`. They can contain personal data.

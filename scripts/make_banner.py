@@ -1,7 +1,8 @@
-"""Draw docs/assets/banner.gif, the animated README banner.
+"""Make docs/assets/banner.gif, the animated banner of the README.
 
-Original pixel art, no external assets. The canvas is 480x160, scaled 2x, and the 6 second loop is
-seamless. The trucks and their risk tags are invented. Needs Pillow:
+The pixel art is original and uses no external files. The canvas is 480x160, shown at 2x. The loop
+is 6 seconds long, with no visible start. The trucks and their risk labels are invented. Pillow is
+necessary:
 
     python -m pip install pillow
     python scripts/make_banner.py
@@ -75,7 +76,7 @@ def width(text, scale=1, gap=1):
 
 
 def text(d, x, y, s, color, scale=1, shadow=None, colors=None, dy=None, gap=1):
-    """Draw with the built-in font. ``colors`` and ``dy`` may be functions of letter index."""
+    """Write text with the built-in font. ``colors`` and ``dy`` can use the letter index."""
     for i, ch in enumerate(s):
         if ch == " ":
             continue
@@ -99,7 +100,7 @@ def text(d, x, y, s, color, scale=1, shadow=None, colors=None, dy=None, gap=1):
                     d.rectangle([px, py, px + scale - 1, py + scale - 1], fill=ink)
 
 
-def centre(d, y, s, color, scale=1, **kw):
+def center(d, y, s, color, scale=1, **kw):
     text(d, (W - width(s, scale)) // 2, y, s, color, scale, **kw)
 
 
@@ -125,7 +126,7 @@ def stars(d, t, count, bottom, seed=3):
 
 
 def semi(d, x, y, trailer, cab, spin=0):
-    """A side-view semi facing right. ``y`` is the road line under the wheels."""
+    """A side view of a truck and trailer that points right. ``y`` is the road line."""
     d.rectangle([x, y - 18, x + 31, y - 5], fill=trailer)
     d.rectangle([x, y - 18, x + 31, y - 17], fill=mix(trailer, INK, 0.45))
     for k in range(x + 5, x + 30, 6):
@@ -181,7 +182,7 @@ def night_highway(i):
         d.rectangle([x0, 121, x0 + 18, 122], fill=(226, 196, 96))
     d.rectangle([0, 146, W, 147], fill=(200, 204, 220))
 
-    # Title with a light sweeping across it.
+    # The title, with a light that moves across it.
     title = "HAMMERLANE"
     tx = (W - width(title, 5)) // 2
     text(d, tx, 14, title, AMBER, 5, shadow=(92, 30, 40))
@@ -198,7 +199,7 @@ def night_highway(i):
         (lane_top, 0, 1, (78, 92, 140), TEAL, ("LOW", GREEN)),
         (lane_top, 270, 1, (120, 84, 120), AMBER, ("HIGH", RED)),
         (lane_bottom, 120, 2, (196, 202, 220), RED, ("LOW", GREEN)),
-        (lane_bottom, 400, 2, (58, 122, 118), VIOLET, ("MED", AMBER)),
+        (lane_bottom, 400, 2, (58, 122, 118), VIOLET, ("MEDIUM", AMBER)),
     ]
     span = W + 70
     for y, x0, laps, trailer, cab, tag in fleet:
@@ -218,7 +219,7 @@ def night_highway(i):
                 d.polygon([(tip - 2, by + 11), (tip + 2, by + 11), (tip, by + 13)], fill=color)
             text(d, bx + 4, by + 2, label, BG)
 
-    # The scanner gantry in front of the lanes.
+    # The scanner frame in front of the lanes.
     d.rectangle([gantry, 66, gantry + 2, 146], fill=(120, 128, 158))
     d.rectangle([gantry - 18, 62, gantry + 20, 70], fill=(120, 128, 158))
     d.rectangle([gantry - 16, 64, gantry + 18, 68], fill=DARK)
@@ -233,13 +234,13 @@ def night_highway(i):
         d.point((gantry + 4 + (k * 2), scan), fill=mix(TEAL, (24, 27, 40), k / 8))
 
     d.rectangle([0, 148, W, H], fill=(8, 9, 17))
-    centre(d, 151, "WHICH CARRIERS WILL CRASH NEXT YEAR?", INK)
+    center(d, 151, "WHICH CARRIERS WILL CRASH NEXT YEAR?", INK)
     return im
 
 
 def main():
     frames = [night_highway(i) for i in range(N)]
-    # One shared palette, so flat colours do not shimmer between frames.
+    # All frames use one palette, so the flat colors stay stable.
     strip = Image.new("RGB", (W, H * (N // 4)))
     for k in range(N // 4):
         strip.paste(frames[k * 4], (0, k * H))

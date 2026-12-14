@@ -1,8 +1,8 @@
 """Download and load the public FMCSA sources.
 
-Two archived monthly files (census and safety scores) describe each carrier as of a snapshot date.
-Crash counts come from the public FMCSA Crash File API. Nothing here reads contact details: the
-loaders ask for named columns only.
+Two archived monthly files (census and safety) give the data of each carrier on a snapshot date.
+The crash counts come from the public FMCSA Crash File API. The code reads no contact details: the
+loaders read named columns only.
 """
 
 from __future__ import annotations
@@ -23,8 +23,8 @@ CRASH_API = "https://data.transportation.gov/resource/aayw-vxb3.json"
 CENSUS_NAME = "FMCSA_CENSUS1_{tag}.zip"
 SCORES_NAME = "SMS_AB_PassProperty_{tag}.zip"
 
-# Snapshot month -> Wayback capture times of the (census, scores) files. Only 2020-09 and 2021-10
-# have been downloaded and checked; the others are listed in the archive index but are unverified.
+# Snapshot month -> Wayback Machine capture times of the (census, safety) files. Only 2020-09 and
+# 2021-10 are downloaded and checked. The archive index shows the others, but they are not checked.
 SNAPSHOTS: dict[str, tuple[str, str]] = {
     "2016-09": ("20161103113850", "20161103120011"),
     "2016-10": ("20170126020754", "20170309204825"),
@@ -70,7 +70,7 @@ CENSUS_COLUMNS = [
 
 
 def file_names(month: str) -> tuple[str, str]:
-    """Return the census and scores file names for a ``YYYY-MM`` snapshot."""
+    """Give the census and safety file names for a ``YYYY-MM`` snapshot."""
     tag = dt.datetime.strptime(month, "%Y-%m").strftime("%Y%b")
     return CENSUS_NAME.format(tag=tag), SCORES_NAME.format(tag=tag)
 
@@ -84,9 +84,9 @@ def sha256(path: Path) -> str:
 
 
 def download_snapshot(month: str, raw_dir: Path) -> list[Path]:
-    """Fetch the two archived files for a snapshot, verifying checksums where they are known."""
+    """Get the two archived files of a snapshot. Compare the known checksums."""
     if month not in SNAPSHOTS:
-        raise ValueError(f"Unknown snapshot {month!r}. Choose one of: {', '.join(SNAPSHOTS)}")
+        raise ValueError(f"Unknown snapshot {month!r}. Select one of: {', '.join(SNAPSHOTS)}")
     raw_dir.mkdir(parents=True, exist_ok=True)
     paths = []
     for name, timestamp in zip(file_names(month), SNAPSHOTS[month]):
@@ -98,8 +98,8 @@ def download_snapshot(month: str, raw_dir: Path) -> list[Path]:
         actual = sha256(target)
         expected = SHA256.get(name)
         if expected and actual != expected:
-            raise ValueError(f"Checksum mismatch for {name}: got {actual}")
-        print(f"{name}: sha256 {actual}{' (verified)' if expected else ' (not pinned yet)'}")
+            raise ValueError(f"Checksum mismatch for {name}. The file has {actual}")
+        print(f"{name}: sha256 {actual}{' (verified)' if expected else ' (no stored checksum)'}")
         paths.append(target)
     return paths
 
@@ -112,7 +112,7 @@ def _read_member(path: Path, columns: list[str] | None) -> pd.DataFrame:
             if n.lower().endswith(".txt") and not n.lower().startswith("readme")
         ]
         if len(members) != 1:
-            raise ValueError(f"Expected one data file in {path.name}, found {members}")
+            raise ValueError(f"{path.name} must contain one data file, but it contains {members}")
         with archive.open(members[0]) as handle:
             return pd.read_csv(
                 handle, usecols=columns, encoding="latin-1", dtype=str, low_memory=False
@@ -120,7 +120,10 @@ def _read_member(path: Path, columns: list[str] | None) -> pd.DataFrame:
 
 
 def snapshot_date(census_zip: Path, month: str) -> dt.date:
-    """Date of the FMCSA data run, read from the census ReadMe (month end if not stated)."""
+    """The date of the FMCSA data run, from the census ReadMe.
+
+    If the ReadMe has no date, the result is the last day of the month.
+    """
     with zipfile.ZipFile(census_zip) as archive:
         for name in archive.namelist():
             if name.lower().startswith("readme"):
@@ -160,11 +163,11 @@ def fetch_crash_counts(
     digit: int | None,
     known_by: dt.date | None = None,
 ) -> pd.DataFrame:
-    """Recordable crashes per carrier between two dates, cached as CSV.
+    """Count the recordable crashes of each carrier between two dates. Save the result as CSV.
 
-    ``known_by`` keeps only records already entered in the federal system on that date, so that
-    history features do not use crashes reported late. ``digit`` keeps USDOT numbers ending in that
-    digit (a 10% sample); ``None`` keeps every carrier.
+    ``known_by`` keeps only the records that were in the federal system on that date. Thus history
+    features do not use late reports. ``digit`` keeps the USDOT numbers that end in that digit (a
+    10% sample). ``None`` keeps all carriers.
     """
     tag = "all" if digit is None else f"digit{digit}"
     suffix = f"_known{known_by:%Y%m%d}" if known_by else ""
@@ -212,7 +215,7 @@ def fetch_crash_counts(
 def fetch_crash_records(
     as_of: dt.date, raw_dir: Path, digit: int | None, years: int = 5
 ) -> pd.DataFrame:
-    """One row per carrier and crash report already on file on the snapshot date, cached as CSV."""
+    """One row for each carrier and crash report on file on the snapshot date. Save it as CSV."""
     tag = "all" if digit is None else f"digit{digit}"
     cache = raw_dir / f"crash_records_{as_of:%Y%m%d}_{years}y_{tag}.csv"
     if cache.exists():
@@ -258,7 +261,7 @@ def fetch_crash_records(
         frame[column] = pd.to_numeric(frame[column], errors="coerce").fillna(0).astype(int)
     frame["hazmat"] = (frame["hazmat_released"] == "Y").astype(int)
     frame = frame.dropna(subset=["dot_number", "date"]).astype({"dot_number": "int64"})
-    # A crash involving several of a carrier's vehicles appears once per vehicle.
+    # A crash with more than one vehicle of a carrier has one record for each vehicle.
     frame = frame.groupby(["dot_number", "report_number"], as_index=False)[
         ["date", "fatalities", "injuries", "hazmat"]
     ].max()

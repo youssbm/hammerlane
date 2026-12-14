@@ -1,6 +1,6 @@
-"""Draw the README pipeline and tutorial timeline as images, in the banner's pixel style.
+"""Make the README pipeline and the tutorial timeline as images, in the banner style.
 
-Images are used because GitHub's diagram renderer can clip labels. Needs Pillow:
+The project uses images because the GitHub diagram tool can cut labels. Pillow is necessary:
 
     python scripts/make_diagrams.py
 """
@@ -40,14 +40,14 @@ def pipeline():
     image = Image.new("RGB", (480, 128), BG)
     d = ImageDraw.Draw(image)
     sources = [
-        (8, "CENSUS", "WHO, HOW BIG"),
+        (8, "CENSUS", "CARRIER, SIZE"),
         (46, "INSPECTIONS", "24 MONTHS"),
-        (84, "CRASH FILE", "PAST CRASHES"),
+        (84, "CRASH FILE", "CRASH RECORDS"),
     ]
     for y, title, line in sources:
         box(d, 10, y, 92, 34, title, [line], TEAL)
         arrow(d, 102, y + 17, 126, 63)
-    box(d, 126, 32, 88, 62, "68 FEATURES", ["AS KNOWN ON", "25 SEP 2020"], VIOLET)
+    box(d, 126, 32, 88, 62, "68 FEATURES", ["DATA ON", "25 SEP 2020"], VIOLET)
     arrow(d, 214, 63, 240, 63)
     box(d, 240, 30, 88, 66, "MODELS", ["LIMIX-2", "XGBOOST", "LIGHTGBM", "LOGISTIC"], VIOLET)
     arrow(d, 328, 63, 354, 63)

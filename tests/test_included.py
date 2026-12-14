@@ -1,4 +1,4 @@
-"""The data shipped with the repository: no personal fields, and it builds the published table."""
+"""The included data has no personal fields, and it gives the published table."""
 
 from pathlib import Path
 
@@ -36,11 +36,11 @@ def test_included_data_builds_the_table_without_downloading(tmp_path):
     assert len(table.y) == 34212
     assert round(float(table.y.mean()), 4) == 0.1378
     assert not list(tmp_path.iterdir())
-    saved = pd.read_csv(FOLDER / "modelling_table.csv.gz", index_col="carrier_id")
+    saved = pd.read_csv(FOLDER / "feature_table.csv.gz", index_col="carrier_id")
     pd.testing.assert_frame_equal(
         saved[table.X.columns], table.X, check_dtype=False, check_names=False, rtol=1e-9
     )
-    assert (saved["crash_next_12m"] == table.y).all()
+    assert (saved["crash_in_next_12_months"] == table.y).all()
 
 
 def test_other_requests_are_not_served_from_the_folder():

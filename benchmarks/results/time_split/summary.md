@@ -1,6 +1,6 @@
 # Results
 
-Train 2020-09, test 2021-10. Carriers: 34212. Base rate: 13.8%. Means over 3 seeds.
+Training: 2020-09. Test: 2021-10. Carriers: 34212. Crash rate: 13.8%. The values are means of 3 seeds.
 
 | budget | features | model | n_features | train_rows | roc_auc | within_band_auc | pr_auc | lift_top_decile | brier | seconds |
 |---|---|---|---|---|---|---|---|---|---|---|

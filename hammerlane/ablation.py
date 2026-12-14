@@ -1,7 +1,7 @@
-"""Which feature block earns its place? Classic models, every carrier, paired intervals.
+"""Which feature block is useful? Classic models, all carriers, paired intervals.
 
-Each carrier is predicted once by a model that did not see it (5 folds). Peer statistics are fitted
-on the training folds only. Intervals come from bootstrapping carriers.
+A model predicts each carrier one time, and it did not learn from that carrier (5 folds). The peer
+statistics come from the training folds only. The intervals come from a bootstrap of the carriers.
 """
 
 from __future__ import annotations
@@ -78,10 +78,10 @@ def _markdown(results: pd.DataFrame, carriers: int) -> str:
         return f"{row[f'{name}_delta']:+.4f} ({low:+.4f} to {high:+.4f})"
 
     lines = [
-        "# Feature block ablation",
+        "# Effect of each feature block",
         "",
-        f"{carriers} carriers, 5-fold out-of-fold predictions. Changes are against `base`, with 95% "
-        "bootstrap intervals.",
+        f"{carriers} carriers, with 5-fold predictions. Each change is a comparison with `base`, "
+        "with a 95% bootstrap interval.",
         "",
         "| model | features | roc_auc | change | within_band_auc | change |",
         "|---|---|---|---|---|---|",

@@ -1,6 +1,6 @@
-"""Rebuild data/benchmark from the federal source files.
+"""Make data/benchmark again from the federal source files.
 
-Run from the repository root. Downloads the sources into data/raw if they are missing:
+Run this from the repository root. It downloads the source files to data/raw if they are not there:
 
     python scripts/make_benchmark_data.py
 """
@@ -32,11 +32,11 @@ def main():
     }
     included.export(sources, carriers, OUT, meta)
 
-    # The finished table, for anyone who only wants the data.
+    # The complete table, for users who only want the data.
     table = build_dataset(MONTH, RAW, DIGIT, folder=OUT)
     frame = table.X.join(table.y).rename_axis("carrier_id").reset_index()
     frame.to_csv(
-        OUT / "modelling_table.csv.gz",
+        OUT / "feature_table.csv.gz",
         index=False,
         compression={"method": "gzip", "mtime": 0},
         lineterminator="\n",

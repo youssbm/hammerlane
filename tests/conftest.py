@@ -1,4 +1,4 @@
-"""Tiny synthetic stand-ins for the FMCSA files. No real carrier data is used in tests."""
+"""Small synthetic copies of the FMCSA files. The tests use no real carrier data."""
 
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ def as_of():
 
 @pytest.fixture
 def toy_dataset():
-    """A larger synthetic table where bigger fleets and higher measures crash more often."""
+    """A larger synthetic table. Large fleets and high scores crash more frequently."""
     from hammerlane.features import Dataset
 
     def make(month, as_of, seed):
@@ -65,7 +65,7 @@ def toy_dataset():
         measure = rng.random(600) * 10
         logit = -3 + 0.02 * size + 0.3 * measure
         y = pd.Series((rng.random(600) < 1 / (1 + np.exp(-logit))).astype(int))
-        X = pd.DataFrame({"power_units": size.astype(float), "measure": measure})
+        X = pd.DataFrame({"vehicle_count": size.astype(float), "measure": measure})
         start = dt.date(as_of.year, as_of.month + 1, 1)
         end = start.replace(year=start.year + 1) - dt.timedelta(days=1)
         return Dataset(X, y, month, as_of, start, end)

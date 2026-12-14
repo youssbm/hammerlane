@@ -1,59 +1,69 @@
-# Contributor Covenant Code of Conduct
+# Code of conduct
 
-## Our pledge
+## Our promise
 
-We as members, contributors and leaders pledge to make participation in our community a
-harassment-free experience for everyone, regardless of age, body size, visible or invisible
-disability, ethnicity, sex characteristics, gender identity and expression, level of experience,
-education, socio-economic status, nationality, personal appearance, race, religion or sexual
-identity and orientation.
+We are members, contributors and leaders of this community. We promise that all people can take part
+without harassment. This is true for all people, whatever their:
 
-We pledge to act and interact in ways that contribute to an open, welcoming, diverse, inclusive and
-healthy community.
+- age or body size
+- visible or invisible disability
+- ethnicity or sex characteristics
+- gender identity and expression
+- level of experience or education
+- social and economic status
+- nationality or personal appearance
+- race or religion
+- sexual identity and orientation.
+
+We promise to act in ways that make an open, friendly, varied and healthy community.
 
 ## Our standards
 
-Examples of behaviour that contributes to a positive environment:
+Do these things:
 
-* demonstrating empathy and kindness toward other people;
-* respecting differing opinions, viewpoints and experiences;
-* giving and gracefully accepting constructive feedback;
-* accepting responsibility and apologising to those affected by our mistakes;
-* focusing on what is best for the community, not just for us as individuals.
+- Show empathy and kindness to other people.
+- Respect different opinions and experiences.
+- Give useful comments, and accept them politely.
+- Accept responsibility for your errors, and say sorry to the people that they affected.
+- Do what is best for the full community.
 
-Examples of unacceptable behaviour:
+Do not do these things:
 
-* sexualised language or imagery, and sexual attention or advances of any kind;
-* trolling, insulting or derogatory comments, and personal or political attacks;
-* public or private harassment;
-* publishing others' private information without explicit permission;
-* other conduct which could reasonably be considered inappropriate in a professional setting.
+- Use sexual language or images, or give sexual attention of any type.
+- Write comments to cause trouble, insults or personal or political attacks.
+- Harass a person in public or in private.
+- Publish the private information of other people without their permission.
+- Act in other ways that are not correct in a professional environment.
 
-## Enforcement responsibilities
+## Responsibilities of community leaders
 
-Community leaders are responsible for clarifying and enforcing these standards and will take
-appropriate and fair corrective action in response to any behaviour they deem inappropriate,
-threatening, offensive or harmful.
+Community leaders explain these standards and apply them. If behavior is not correct, is a threat, is
+offensive or causes harm, they take fair action.
 
-## Scope
+## Where this code applies
 
-This code of conduct applies within all community spaces and when an individual is officially
-representing the community in public spaces.
+This code applies in all community spaces. It also applies when a person officially represents the
+community in public.
 
-## Enforcement
+## How to report a problem
 
-Instances of abusive, harassing or otherwise unacceptable behaviour may be reported privately through this repository's security advisory feature (Security tab), or to the maintainer on GitHub (@youssbm). All complaints will be reviewed and investigated promptly and fairly. Maintainers are
-obligated to respect the privacy and security of the reporter.
+Report abuse, harassment or other bad behavior in one of these ways:
 
-## Enforcement guidelines
+- Use the private security advisory function of this repository (Security tab).
+- Send a message to the maintainer on GitHub (@youssbm).
 
-1. **Correction** - a private warning and explanation of the violation.
-2. **Warning** - a warning with consequences for continued behaviour.
-3. **Temporary ban** - a temporary ban from interaction with the community.
-4. **Permanent ban** - a permanent ban from community participation.
+The maintainers will examine each report quickly and fairly. They must protect the privacy and the
+security of the person who sends the report.
 
-## Attribution
+## Actions
 
-This code of conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org),
-version 2.1, available at
+1. **Correction:** a private warning, with an explanation.
+2. **Warning:** a warning, with results if the behavior continues.
+3. **Temporary ban:** no contact with the community for a period.
+4. **Permanent ban:** no more participation in the community.
+
+## Source
+
+This code of conduct is a changed version of the
+[Contributor Covenant](https://www.contributor-covenant.org), version 2.1. The original is at
 https://www.contributor-covenant.org/version/2/1/code_of_conduct.html.

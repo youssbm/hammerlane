@@ -1,4 +1,8 @@
-"""Metrics, including a size-adjusted AUC that fleet size alone cannot inflate."""
+"""The metrics.
+
+``within_band_auc`` compares only carriers of a similar size, so the fleet size alone cannot
+increase it.
+"""
 
 from __future__ import annotations
 
@@ -15,7 +19,7 @@ FLEET_BANDS = [(0, 1), (2, 5), (6, 20), (21, 100), (101, np.inf)]
 
 
 def within_band_auc(y: np.ndarray, p: np.ndarray, fleet: np.ndarray) -> float:
-    """Mean AUC inside fleet-size bands, weighted by the number of (crash, no-crash) pairs."""
+    """The mean AUC of the fleet size groups, weighted by the number of (crash, no crash) pairs."""
     total, weight = 0.0, 0.0
     for low, high in FLEET_BANDS:
         mask = (fleet >= low) & (fleet <= high)

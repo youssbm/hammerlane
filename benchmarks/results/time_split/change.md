@@ -1,10 +1,12 @@
-# Same year against next year
+# Same year compared with next year
 
-All 68 features (fleet size only: one). Same year is a random split of September 2020. Next
-year trains on September 2020 and tests on October 2021. Change is next minus same, with a
-95% bootstrap interval over test carriers. An interval that includes zero means the change
-cannot be told apart from chance. LimiX-2 and the 5,000-row models learn from 5,000 rows;
-"all" means every other carrier (29,212) in the same year test and all 34,212 in the next.
+All models use all 68 features, but the fleet size model uses one. The same-year test is a
+random split of September 2020. The next-year test trains on September 2020 and tests on
+October 2021. Change is the next-year score minus the same-year score, with a 95% bootstrap
+interval. If an interval includes zero, chance can explain the change.
+
+LimiX-2 and the 5,000-row models learn from 5,000 rows. In the other rows, the models
+learn from all other carriers: 29,212 for the same year and 34,212 for the next year.
 
 ## AUC
 

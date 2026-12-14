@@ -1,10 +1,10 @@
-"""LimiX-2 in-context classifier (adapted from OpenCashFlow's adapter).
+"""LimiX-2 in-context classifier. This is a changed copy of the OpenCashFlow adapter.
 
-Nothing is trained: ``fit`` stores the labelled reference rows and ``predict_pd`` runs the frozen
-checkpoint. The weights are under the StableAI LimiX Non-Commercial License v1.0 and are not part
-of this repository.
+There is no training step. ``fit`` keeps the labeled reference rows, and ``predict_pd`` runs the
+frozen checkpoint. The weights have the StableAI LimiX Non-Commercial License v1.0 and are not in
+this repository.
 
-Set ``LIMIX_MODEL_PATH`` to ``LimiX-2-1016.ckpt`` and ``LIMIX_SRC`` to a clone of the LimiX code.
+Set ``LIMIX_MODEL_PATH`` to ``LimiX-2-1016.ckpt``. Set ``LIMIX_SRC`` to a copy of the LimiX code.
 """
 
 from __future__ import annotations
@@ -23,18 +23,18 @@ CONFIG_NAME = "cls_default_noretrieval_v2.json"
 
 
 class LimiXUnavailableError(RuntimeError):
-    """Raised when the LimiX code, checkpoint or configuration cannot be found."""
+    """The LimiX code, checkpoint or configuration is not available."""
 
 
 def _paths() -> tuple[Path, Path, Path]:
     model = os.getenv("LIMIX_MODEL_PATH")
     source = os.getenv("LIMIX_SRC")
     if not model or not source:
-        raise LimiXUnavailableError("Set LIMIX_MODEL_PATH and LIMIX_SRC (see the README).")
+        raise LimiXUnavailableError("Set LIMIX_MODEL_PATH and LIMIX_SRC. Refer to the README.")
     config = Path(os.getenv("LIMIX_CONFIG_DIR", str(Path(source) / "config"))) / CONFIG_NAME
     for path in (Path(model), Path(source), config):
         if not path.exists():
-            raise LimiXUnavailableError(f"Not found: {path}")
+            raise LimiXUnavailableError(f"File or folder not found: {path}")
     return Path(model), Path(source), config
 
 
@@ -47,7 +47,7 @@ def is_available() -> bool:
 
 
 def _install_shims() -> None:
-    """LimiX imports triton and nvtx unconditionally; neither is needed on CPU."""
+    """LimiX always imports triton and nvtx. A CPU does not use them."""
     if "triton" not in sys.modules and importlib.util.find_spec("triton") is None:
         language = types.ModuleType("triton.language")
         language.constexpr = int

@@ -1,11 +1,11 @@
-"""The feature dictionary must stay complete and current."""
+"""The feature dictionary must be complete and up to date."""
 
 import importlib.util
 from pathlib import Path
 
 import pandas as pd
 
-from hammerlane.engineering import BASICS, SPECS
+from hammerlane.engineering import SAFETY_CATEGORIES, SPECS
 from hammerlane.features import BASE_SPECS, assemble
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,7 +13,15 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_every_base_feature_is_described_once():
     names = [s.name for s in BASE_SPECS]
-    safety = [f"{b}_{part}" for b in BASICS for part in ("insp_w_viol", "measure", "ac")]
+    safety = [
+        name.format(c)
+        for c in SAFETY_CATEGORIES
+        for name in (
+            "{}_violation_inspection_count",
+            "{}_severity_score",
+            "has_serious_{}_violation",
+        )
+    ]
     assert len(names) == len(set(names)) == 29
     assert set(safety) <= set(names)
     assert not set(names) & {s.name for s in SPECS}

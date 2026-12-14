@@ -1,4 +1,4 @@
-"""The contenders. Every model exposes ``fit(X, y)`` and ``predict_pd(X)``."""
+"""The models. Each one has ``fit(X, y)`` and ``predict_pd(X)``."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ def _log1p(X):
 
 
 class Sklearn:
-    """Wrap any scikit-learn classifier, optionally restricted to some columns."""
+    """Use a scikit-learn classifier, if necessary with only some columns."""
 
     def __init__(self, estimator, columns: list[str] | None = None) -> None:
         self.estimator = estimator
@@ -45,7 +45,7 @@ def _logistic():
 
 
 def size_only(seed: int) -> Sklearn:
-    """The baseline to beat: how big is the fleet, and nothing else."""
+    """The baseline: the fleet size only."""
     return Sklearn(_logistic(), columns=SIZE_FEATURES)
 
 

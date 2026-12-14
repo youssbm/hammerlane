@@ -12,38 +12,56 @@ from hammerlane.models import REGISTRY
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(prog="hammerlane")
+    parser = argparse.ArgumentParser(
+        prog="hammerlane", description="Test crash prediction models on public FMCSA data."
+    )
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("download", "benchmark", "ablation"):
-        command = commands.add_parser(name)
-        command.add_argument("--snapshot", default="2020-09")
-        command.add_argument("--raw-dir", type=Path, default=Path("data/raw"))
+    for name, summary in (
+        ("download", "Get and check the source files."),
+        ("benchmark", "Compare the models."),
+        ("ablation", "Measure the effect of each feature block."),
+    ):
+        command = commands.add_parser(name, help=summary, description=summary)
+        command.add_argument("--snapshot", default="2020-09", help="snapshot month, as YYYY-MM")
         command.add_argument(
-            "--digit", type=int, default=7, help="keep USDOT numbers ending in this digit (10%%)"
+            "--raw-dir", type=Path, default=Path("data/raw"), help="folder for the source files"
         )
-        command.add_argument("--all", action="store_true", help="use every carrier")
+        command.add_argument(
+            "--digit", type=int, default=7, help="use USDOT numbers that end in this digit (10%%)"
+        )
+        command.add_argument("--all", action="store_true", help="use all carriers")
         command.add_argument(
             "--from-source",
             action="store_true",
-            help="ignore the included data and build from the federal files",
+            help="do not use the included data, read the federal files",
         )
     run = commands.choices["benchmark"]
-    run.add_argument("--test-snapshot", help="train on --snapshot, test on this later one")
-    run.add_argument("--models", nargs="+", choices=list(REGISTRY))
-    run.add_argument("--context-rows", type=int, default=5000)
-    run.add_argument("--test-rows", type=int, default=5000)
-    run.add_argument("--repeats", type=int, default=3)
-    run.add_argument("--features", nargs="+", choices=list(FEATURE_SETS))
-    run.add_argument("--limix-features", nargs="+", choices=list(FEATURE_SETS))
+    run.add_argument("--test-snapshot", help="learn from --snapshot, test on this later snapshot")
+    run.add_argument("--models", nargs="+", choices=list(REGISTRY), help="models to run")
+    run.add_argument("--context-rows", type=int, default=5000, help="rows of context")
+    run.add_argument("--test-rows", type=int, default=5000, help="carriers in each test")
+    run.add_argument("--repeats", type=int, default=3, help="number of random seeds")
+    run.add_argument(
+        "--features", nargs="+", choices=list(FEATURE_SETS), help="feature sets for classic models"
+    )
+    run.add_argument(
+        "--limix-features", nargs="+", choices=list(FEATURE_SETS), help="feature sets for LimiX"
+    )
     run.add_argument("--resume", action="store_true", help="continue a stopped run")
-    run.add_argument("--out", type=Path, default=Path("benchmarks/results"))
+    run.add_argument(
+        "--out", type=Path, default=Path("benchmarks/results"), help="folder for the results"
+    )
     ablate = commands.choices["ablation"]
-    ablate.add_argument("--models", nargs="+", choices=["logistic", "lightgbm", "xgboost"])
-    ablate.add_argument("--out", type=Path, default=Path("benchmarks/results"))
+    ablate.add_argument(
+        "--models", nargs="+", choices=["logistic", "lightgbm", "xgboost"], help="models to run"
+    )
+    ablate.add_argument(
+        "--out", type=Path, default=Path("benchmarks/results"), help="folder for the results"
+    )
     args = parser.parse_args(argv)
     digit = None if args.all else args.digit
 
-    # ``download`` is there to fetch and check the originals.
+    # ``download`` reads and checks the original files.
     source_only = args.from_source or args.command == "download"
     folder = None if source_only else included.BENCHMARK_DIR
     train = build_dataset(args.snapshot, args.raw_dir, digit, folder)
@@ -76,10 +94,12 @@ def main(argv: list[str] | None = None) -> None:
         out_dir=args.out,
         resume=args.resume,
     )
-    split = f"Train {train.month}, test {test.month}" if test else f"Random split of {train.month}"
+    split = (
+        f"Training: {train.month}. Test: {test.month}" if test else f"Random split of {train.month}"
+    )
     header = (
-        f"# Results\n\n{split}. Carriers: {len(train.y)}. Base rate: {train.y.mean():.1%}. "
-        f"Means over {args.repeats} seeds."
+        f"# Results\n\n{split}. Carriers: {len(train.y)}. Crash rate: {train.y.mean():.1%}. "
+        f"The values are means of {args.repeats} seeds."
     )
     benchmark.save(results, args.out, header)
     benchmark.write_comparisons(args.out, args.repeats)
